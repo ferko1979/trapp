@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["5P42US86XL.com.fairco.trap"],
+        "components": [
+          { "/": "/", "?": { "code": "?*" }, "comment": "Coupon link: https://playtrapp.com/?code=CODE -> subscription screen with the code prefilled" }
+        ]
+      }
+    ]
+  }
+}

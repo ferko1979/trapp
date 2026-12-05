@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["5P42US86XL.com.fairco.trap"],
+        "components": [
+          { "/": "/invite", "comment": "Invite link: /invite?ref=CODE" },
+          { "/": "/invite/*" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["5P42US86XL.com.fairco.trap"]
+  }
+}

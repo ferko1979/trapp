@@ -1,0 +1,3 @@
+// Copy to Local.xcconfig (git-ignored) and fill in from your GoogleService-Info.plist:
+//   /usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" TrApp/Config/GoogleService-Info.plist
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.000000000000-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

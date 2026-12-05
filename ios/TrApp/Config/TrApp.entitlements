@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Sign in with Apple -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+	<!-- Push (APNs → FCM). Xcode switches this to production when exporting for the App Store. -->
+	<key>aps-environment</key>
+	<string>development</string>
+	<!-- Universal links: https://playtrapnow.web.app/invite?ref=… (AASA: backend-draft/apple-app-site-association) -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:playtrapnow.web.app</string>
+		<!-- https://playtrapp.com/?code=CODE → subscription with coupon (AASA: backend-draft/playtrapp.com/) -->
+		<string>applinks:playtrapp.com</string>
+		<string>webcredentials:playtrapnow.web.app</string>
+	</array>
+	<!-- Firebase App Check with App Attest -->
+	<key>com.apple.developer.devicecheck.appattest-environment</key>
+	<string>production</string>
+</dict>
+</plist>

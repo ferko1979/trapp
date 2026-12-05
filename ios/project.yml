@@ -1,0 +1,103 @@
+# XcodeGen spec for the native iOS client.  On a Mac:  brew install xcodegen && xcodegen generate
+# Secrets are NOT in the repo: TrApp/Config/GoogleService-Info.plist and TrApp/Config/Local.xcconfig
+# are git-ignored and created by hand (Mac) or by ci_scripts/ci_post_clone.sh (Xcode Cloud). See BUILD.md.
+name: TrApp
+options:
+  bundleIdPrefix: com.fairco
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  xcodeVersion: "16.0"
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: 5P42US86XL          # MetalQuo Kft
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: "11.0.0"
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: "8.0.0"
+
+targets:
+  TrApp:
+    type: application
+    platform: iOS
+    configFiles:
+      Debug: TrApp/Config/Base.xcconfig
+      Release: TrApp/Config/Base.xcconfig
+    sources:
+      - path: TrApp
+        excludes:
+          - "Config/Info.plist"
+          - "Config/*.xcconfig"
+          - "Config/*.entitlements"
+          - "Config/GoogleService-Info.plist*"
+          - "Config/PrivacyInfo.xcprivacy"
+      - path: TrApp/Config/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: TrApp/Config/GoogleService-Info.plist
+        optional: true
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fairco.trap
+        PRODUCT_NAME: TrApp
+        INFOPLIST_FILE: TrApp/Config/Info.plist
+        CODE_SIGN_ENTITLEMENTS: TrApp/Config/TrApp.entitlements
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1,2"        # iPhone + iPad
+        SUPPORTS_MACCATALYST: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
+        LOCALIZATION_PREFERS_STRING_CATALOGS: NO
+    dependencies:
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
+      - package: Firebase
+        product: FirebaseFunctions
+      - package: Firebase
+        product: FirebaseMessaging
+      - package: Firebase
+        product: FirebaseAppCheck
+      - package: GoogleSignIn
+        product: GoogleSignIn
+      - sdk: MapKit.framework
+      - sdk: StoreKit.framework
+      - sdk: AuthenticationServices.framework
+      - target: TrAppNotificationService
+        embed: true
+        codeSign: true
+    scheme:
+      gatherCoverageData: false
+
+  # Notification Service Extension: downloads the picture of a news / promo push
+  # (fcm_options.image) and attaches it, so it shows on the lock screen and on Apple Watch.
+  # Needs its own App ID in the developer account (Automatic signing creates it).
+  TrAppNotificationService:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TrAppNotificationService
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fairco.trap.NotificationService
+        PRODUCT_NAME: TrAppNotificationService
+        INFOPLIST_FILE: TrAppNotificationService/Info.plist
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES

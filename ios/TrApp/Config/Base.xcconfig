@@ -1,0 +1,7 @@
+// Shared build settings. Machine/CI-specific values go into Local.xcconfig (git-ignored).
+
+// Google Sign-In URL scheme = REVERSED_CLIENT_ID from GoogleService-Info.plist.
+// Placeholder keeps the project building; Google sign-in only works with the real value.
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.MISSING
+
+#include? "Local.xcconfig"

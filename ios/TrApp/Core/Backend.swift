@@ -1,0 +1,102 @@
+import Foundation
+import FirebaseFunctions
+
+/// Every Cloud Function the iOS client calls (region europe-west1), named exactly as on the server.
+/// Mirrors the Android `getHttpsCallable("…")` calls — see ios/PARITY.md for the full mapping.
+enum Fn: String, CaseIterable {
+    // Auth / registration
+    case checkUsernameAvailability, bootstrapProfile, claimReferral
+    case sendEmailVerificationCustom, recordVerificationSent, sendPasswordResetCustom, syncMyEmailVerification
+    // Legal
+    case getLegalAcceptanceStatus, acceptLegalDocuments, getLegalDocument, getTermsAndConditions
+    // Settings / i18n
+    case getPublicGameSettings, getAppTranslations
+    // Game: location, placement, disarm
+    case updatePlayerLocation, trackUserPresence, triggerFirstLoginTrapGen
+    case startTrapPlacement, tapTrapPlacement, cancelTrapPlacement
+    case revealNearbyTrap, startTrapDisarm, tapTrapDisarm, cancelTrapDisarm, disarmAndCollectTrap
+    case getMyTrapInventory, getUserInventory, useCard, applyRefillAdReward
+    case setHomeBase, removeHomeBase
+    case claimLoginReward, claimHourlyDay1Reward
+    // Profile / ranking / points
+    case updateProfile, setMyUsername, deleteMyAccount
+    case getGlobalLeaderboard, getFriendsLeaderboard, getMyRankSummary
+    case getMyAchievements, getPointsConfig, getPointsLeaderboard
+    // Inbox: messages + support
+    case listMyConversations, getConversationThread, sendDirectMessageToUid, getOrCreateConversation
+    case listMySupportTickets, getSupportTicketThread, createSupportTicket, replyToSupportTicket
+    case markNewsOpened
+    case getActivePromos, logPromoEvent   // in-game promos (backend/functions/src/promos.ts)
+    // Social (partly ported — see PARITY.md)
+    case sendFriendRequest, generateInviteLink
+    // Store
+    case getAvailablePackages, getMySubscription
+    case validateCoupon, getIosPromotionalOfferSignature, releaseCouponReservation   // coupons (contract: docs/KUPONOK-ES-HIRLEVEL-2026-12-05.md)
+    case verifyAppStorePurchase   // backend appStore.ts (AJANDEKKOD-KARACSONY §3), not deployed yet
+    // AJANDEKKOD-KARACSONY-FUNKCIOK-2026-12-05 §3–4 (nearbyTraps.ts written, referral.ts not yet):
+    case getNearbyTraps, getMyReferral, applyReferralCode
+    case setWeeklyDigestOptOut, setNewsletterOptIn
+}
+
+/// Thin async wrapper around Firebase callable functions.
+/// Responses are untyped dictionaries, exactly like on Android (`result.getData() as Map`).
+enum Backend {
+    static let region = "europe-west1"
+    static var functions: Functions { Functions.functions(region: region) }
+
+    @discardableResult
+    static func call(_ fn: Fn, _ data: [String: Any]? = nil, timeout: TimeInterval = 70) async throws -> [String: Any] {
+        let callable = functions.httpsCallable(fn.rawValue)
+        callable.timeoutInterval = timeout
+        do {
+            let result = try await callable.call(data ?? [:])
+            return result.data as? [String: Any] ?? [:]
+        } catch {
+            // A gameplay callable refused us because new legal versions must be accepted first.
+            if LegalGate.isRequiredError(error) {
+                await LegalGate.shared.onServerRefused()
+            }
+            throw error
+        }
+    }
+
+    /// Fire-and-forget variant for non-critical calls (presence, analytics-like pings).
+    static func fire(_ fn: Fn, _ data: [String: Any]? = nil) {
+        Task { _ = try? await call(fn, data) }
+    }
+}
+
+/// Details of a failed callable: code + server message (`HttpsError.message`).
+struct FunctionsFailure {
+    let code: FunctionsErrorCode?
+    let message: String
+    let details: Any?
+
+    init(_ error: Error) {
+        let ns = error as NSError
+        if ns.domain == FunctionsErrorDomain {
+            code = FunctionsErrorCode(rawValue: ns.code)
+            details = ns.userInfo[FunctionsErrorDetailsKey]
+        } else {
+            code = nil
+            details = nil
+        }
+        message = ns.localizedDescription
+    }
+
+    var isFailedPrecondition: Bool { code == .failedPrecondition }
+}
+
+// MARK: - Untyped response helpers (server maps → Swift values)
+
+extension Dictionary where Key == String, Value == Any {
+    func str(_ k: String) -> String? { self[k] as? String }
+    func string(_ k: String, _ def: String = "") -> String { (self[k] as? String) ?? def }
+    func int(_ k: String) -> Int? { (self[k] as? NSNumber)?.intValue }
+    func double(_ k: String) -> Double? { (self[k] as? NSNumber)?.doubleValue }
+    func int64(_ k: String) -> Int64? { (self[k] as? NSNumber)?.int64Value }
+    func bool(_ k: String) -> Bool { (self[k] as? Bool) ?? (self[k] as? NSNumber)?.boolValue ?? false }
+    func map(_ k: String) -> [String: Any]? { self[k] as? [String: Any] }
+    func list(_ k: String) -> [[String: Any]] { (self[k] as? [Any])?.compactMap { $0 as? [String: Any] } ?? [] }
+    func date(_ k: String) -> Date? { int64(k).map { Date(timeIntervalSince1970: TimeInterval($0) / 1000) } }
+}

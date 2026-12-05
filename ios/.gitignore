@@ -1,0 +1,12 @@
+# Secrets / machine config — never commit
+TrApp/Config/GoogleService-Info.plist
+TrApp/Config/Local.xcconfig
+*.p8
+*.p12
+*.mobileprovision
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+*.xcresult
+.swiftpm/
