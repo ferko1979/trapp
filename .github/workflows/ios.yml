@@ -8,17 +8,24 @@ on:
         type: boolean
         default: false
   push:
-    paths: ["ios/**", ".github/workflows/ios.yml"]
-concurrency: { group: ios-${{ github.ref }}, cancel-in-progress: true }
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+concurrency:
+  group: "ios-${{ github.ref }}"
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: macos-15
-    defaults: { run: { working-directory: ios } }
+    defaults:
+      run:
+        working-directory: ios
     steps:
       - uses: actions/checkout@v4
       - name: Firebase config
-        env: { PLIST: "${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}" }
+        env:
+          PLIST: "${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}"
         run: |
           if [ -n "$PLIST" ]; then
             echo "$PLIST" | base64 --decode > TrApp/Config/GoogleService-Info.plist
@@ -39,7 +46,9 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload }}
     needs: build
     runs-on: macos-15
-    defaults: { run: { working-directory: ios } }
+    defaults:
+      run:
+        working-directory: ios
     steps:
       - uses: actions/checkout@v4
       - name: Firebase config + API key
