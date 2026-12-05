@@ -30,6 +30,9 @@ jobs:
           if [ -n "$PLIST" ]; then
             echo "$PLIST" | base64 --decode > TrApp/Config/GoogleService-Info.plist
             echo "GOOGLE_REVERSED_CLIENT_ID = $(/usr/libexec/PlistBuddy -c 'Print :REVERSED_CLIENT_ID' TrApp/Config/GoogleService-Info.plist)" > TrApp/Config/Local.xcconfig
+          else
+            # No secret yet: placeholder so the compile check runs (Firebase won't work in this build).
+            cp TrApp/Config/GoogleService-Info.plist.example TrApp/Config/GoogleService-Info.plist
           fi
       - run: brew install xcodegen && xcodegen generate
       - name: Build (simulator, unsigned)
