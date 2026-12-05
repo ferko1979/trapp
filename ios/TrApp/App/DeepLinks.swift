@@ -27,10 +27,10 @@ final class DeepLinks: ObservableObject {
     @Published private(set) var mapRequest = 0
 
     // CTA types (backend newsBroadcasts.ts / promos.ts).
-    static let ctaNone = "none"
-    static let ctaOpenApp = "open_app"
-    static let ctaSubscription = "subscription"
-    static let ctaURL = "url"
+    nonisolated static let ctaNone = "none"
+    nonisolated static let ctaOpenApp = "open_app"
+    nonisolated static let ctaSubscription = "subscription"
+    nonisolated static let ctaURL = "url"
 
     func openMap() { mapRequest &+= 1 }
 
@@ -87,19 +87,19 @@ final class DeepLinks: ObservableObject {
         return false
     }
 
-    static func webURL(_ s: String?) -> URL? {
+    nonisolated static func webURL(_ s: String?) -> URL? {
         guard let s = clean(s), let u = URL(string: s), let sc = u.scheme?.lowercased(),
               sc == "https" || sc == "http" else { return nil }
         return u
     }
 
-    static func clean(_ s: String?) -> String? {
+    nonisolated static func clean(_ s: String?) -> String? {
         guard let t = s?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return nil }
         return t
     }
 
     /// Coupon codes: trimmed, upper-cased, max. 32 characters (coupon ids are `[A-Z0-9-]{4,32}`).
-    static func cleanCode(_ s: String?) -> String? {
+    nonisolated static func cleanCode(_ s: String?) -> String? {
         guard let t = clean(s) else { return nil }
         return String(t.uppercased().prefix(32))
     }

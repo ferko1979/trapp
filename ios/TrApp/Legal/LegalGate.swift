@@ -13,7 +13,7 @@ final class LegalGate: ObservableObject {
 
     nonisolated static let errorRequired = "LEGAL_ACCEPTANCE_REQUIRED"
     nonisolated static let errorOutdated = "LEGAL_VERSION_OUTDATED"
-    static let docTerms = "terms", docPrivacy = "privacy", docPurchase = "purchase"
+    nonisolated static let docTerms = "terms", docPrivacy = "privacy", docPurchase = "purchase"
 
     struct Pending: Identifiable, Equatable {
         let doc: String
