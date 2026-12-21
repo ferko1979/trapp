@@ -16,8 +16,17 @@ final class NotificationService: UNNotificationServiceExtension {
         self.contentHandler = contentHandler
         let content = request.content.mutableCopy() as? UNMutableNotificationContent
         bestAttempt = content
-        guard let content, let url = Self.imageURL(content.userInfo) else {
+        guard let content else {
             contentHandler(request.content)
+            return
+        }
+        // M4: capture pushes get the app's "trap_event" category (registered by PushService with a
+        // neutral hiddenPreviewsBodyPlaceholder), so a locked screen never shows who caught whom.
+        if Self.privateTypes.contains(content.userInfo["type"] as? String ?? "") {
+            content.categoryIdentifier = Self.trapCategory
+        }
+        guard let url = Self.imageURL(content.userInfo) else {
+            contentHandler(content)
             return
         }
         task = URLSession.shared.downloadTask(with: url) { [weak self] tmp, response, _ in
@@ -41,6 +50,10 @@ final class NotificationService: UNNotificationServiceExtension {
         contentHandler = nil
         handler(content)
     }
+
+    /// Same identifier as PushService.trapCategory (the extension cannot import the app target).
+    static let trapCategory = "trap_event"
+    static let privateTypes: Set<String> = ["trap_captured", "trap_captured_you"]
 
     static func imageURL(_ info: [AnyHashable: Any]) -> URL? {
         let fcm = (info["fcm_options"] as? [String: Any])?["image"] as? String

@@ -14,9 +14,13 @@ on:
   push:
     paths: ["ios/**"]
 
+# App Store Connect accepts only Xcode 26+ / iOS 26 SDK builds (since 2026-04-28).
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +41,7 @@ jobs:
   testflight:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload }}
     needs: build
-    runs-on: macos-15
+    runs-on: macos-26
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4

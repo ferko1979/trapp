@@ -10,7 +10,8 @@ final class DisarmViewModel: ObservableObject {
         case revealing(NearbyTrap, progress: Double, required: Double, tooFar: Bool, countdown: Int?)
         case disarming(NearbyTrap, sessionId: String, progress: Double, required: Double, metersToClose: Int, countdown: Int?)
         case capturedWhileDisarming(NearbyTrap)
-        case complete(trapName: String, iconKey: String)
+        /// `trapTypeId` selects the `disarmed_self` scene picture (12-21); may be empty.
+        case complete(trapName: String, iconKey: String, trapTypeId: String)
         case error(String)
     }
 
@@ -108,7 +109,7 @@ final class DisarmViewModel: ObservableObject {
                     let r = try await Backend.call(.tapTrapDisarm, ["sessionId": sessionId, "incrementSeconds": 1])
                     outOfRange = 0
                     if r.bool("disarmed") {
-                        await collect(r.string("trapId", trap.trapId)); return
+                        await collect(r.string("trapId", trap.trapId), trapTypeId: trap.trapTypeId); return
                     }
                     if case .disarming(let t, let s, let p, let req, _, _) = state {
                         state = .disarming(t, sessionId: s, progress: p + 1, required: req, metersToClose: 0, countdown: nil)
@@ -130,9 +131,13 @@ final class DisarmViewModel: ObservableObject {
     }
 
     // STEP 4: collect into the bag
-    private func collect(_ trapId: String) async {
+    private func collect(_ trapId: String, trapTypeId: String) async {
         let r = try? await Backend.call(.disarmAndCollectTrap, ["trapId": trapId])
-        state = .complete(trapName: r?.string("trapName", "Trap") ?? "Trap", iconKey: r?.string("iconKey") ?? "")
+        let serverTypeId = r?.string("trapTypeId") ?? ""
+        let typeId = serverTypeId.isEmpty ? trapTypeId : serverTypeId
+        state = .complete(trapName: r?.string("trapName", "Trap") ?? "Trap", iconKey: r?.string("iconKey") ?? "",
+                          trapTypeId: typeId)
+        Task { await TrapAssetStore.shared.ensureCatalog(for: typeId) }   // disarmed_self scene (12-21)
         // Promo triggers after_disarm / disarms_total; shown after the success card is closed.
         if r != nil {
             PromoManager.shared.onDisarmSuccess()

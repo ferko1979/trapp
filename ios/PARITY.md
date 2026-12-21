@@ -33,7 +33,7 @@ All calls go through `Backend.call(.name, data)` in `Core/Backend.swift`, region
 | `updatePlayerLocation` | GameActivity, LocationTrackingService | GameViewModel | ✅ foreground only (see §4) |
 | `trackUserPresence` | GameActivity | GameViewModel | ✅ |
 | `triggerFirstLoginTrapGen` | GameActivity | GameViewModel | ✅ |
-| `startTrapPlacement` | GameActivity | GameViewModel | ✅ |
+| `startTrapPlacement` | GameActivity | GameViewModel | ✅ refusal `details.reason = "safe_place_own_base"` → `web_home_err_own_base` (12-07) |
 | `tapTrapPlacement` | GameViewModel | GameViewModel | ✅ |
 | `cancelTrapPlacement` | GameViewModel | GameViewModel | ✅ |
 | `revealNearbyTrap` | TrapDisarmViewModel | DisarmViewModel | ✅ |
@@ -41,9 +41,10 @@ All calls go through `Backend.call(.name, data)` in `Core/Backend.swift`, region
 | `tapTrapDisarm` | GameViewModel, TrapDisarmViewModel | DisarmViewModel | ✅ |
 | `cancelTrapDisarm` | GameViewModel | DisarmViewModel | ✅ |
 | `disarmAndCollectTrap` | TrapDisarmViewModel | DisarmViewModel | ✅ |
-| `getMyTrapInventory` | GameViewModel | GameViewModel | ✅ |
-| `setHomeBase` | GameActivity | GameMapView, GameViewModel | ✅ |
-| `removeHomeBase` | GameActivity | GameMapView, GameViewModel | ✅ |
+| `getMyTrapInventory` | GameViewModel | GameViewModel | ✅ also `safePlaceRadiusMeters` + `safePlaceCount` (12-07); 12-21: `activity` (active-day chip / hint in the bag), per item `refillPaused` + `assets` (TrapAssetStore) |
+| `listTrapDefinitions` | — | TrapAssetStore | ✅ 12-21: only when a scene of a trap type not in the bag is needed (once per run, silent on error) |
+| `setHomeBase` | GameActivity | GameMapView (HomeBasesSheet), GameViewModel | ✅ multi home base (12-07): `{lat, lng, placeId}` moves, `{lat, lng, add: true}` adds; `safe_place_limit` / `_overlap` / `_rate` → localized text |
+| `removeHomeBase` | GameActivity | GameMapView (HomeBasesSheet), GameViewModel | ✅ `{placeId}` (12-07) |
 | `claimLoginReward` | GameViewModel | GameViewModel | ✅ |
 | `claimHourlyDay1Reward` | GameViewModel | — (`Fn` case only) | ❌ first-day hourly reward |
 | `getUserInventory` | GameViewModel, AwardsViewModel | — (`Fn` case only) | ❌ cards/items bag |
@@ -168,7 +169,7 @@ Annual plan: Monthly ↔ Yearly toggle when both kinds can be bought (`duration`
 | Legal re-acceptance gate | LegalGateView | ✅ same `getLegalAcceptanceStatus` / `acceptLegalDocuments` flow |
 | Map, trap placement, disarm (tap game), compass to the nearest trap | GameMapView (MapKit), DisarmViewModel | ✅ |
 | Trapped / victory overlays, sounds | GameMapView, SoundPlayer | ✅ `sfx_*.wav`, effect-kind fallback, "Sound_Enabled" switch on Profile |
-| Home base | GameMapView | ✅ |
+| Home bases (multi, 12-07) | GameMapView (`HomeBasesSheet`), GameViewModel, Models (`HomeBase.list`) | ✅ every base's circle with the level radius (`safePlaceRadiusMeters`); bases above `safePlaceCount` are paused: dashed, faint purple circle + "paused" row. House button → list: distance, "Move here", delete with confirmation, "+ New base where you are now" while the plan has room, upsell → SubscriptionView for free players. Reads `users.homeBases`, falls back to the legacy `homeBase` (id `"home"`). Texts: the webapp's `web_home_*` + `web_legend_home_paused` keys (all 42 languages, source `ios/tools/homebases_extra_strings.py`). Same UI as the webapp `HomeBasesModal`; Android: being ported in parallel (GameActivity `HomeBasesSheet`). |
 | Daily login reward | GameViewModel | ✅ |
 | Inbox: messages, support tickets, news | InboxView, NewsView | ✅ (support without attachments) |
 | News push (`data.type="news"`) | PushService, DeepLinks, TrAppNotificationService | ✅ picture via the Notification Service Extension; tap → `subscription` CTA opens the subscription sheet with the package preselected and `discountCode` prefilled, `url` → Safari, otherwise the news item. `fcmLocale` is stored next to the token. |

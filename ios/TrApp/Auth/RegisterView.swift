@@ -60,13 +60,98 @@ struct ProfileFormState {
     }
 
     /// Writes users/{uid}, runs bootstrapProfile and logs the legal acceptance (Android order).
-    func saveProfile(uid: String) async {
+    /// Returns false when the server refused the age (failed-precondition "age_restricted", K1):
+    /// Backend.call has then already signed out with the localized message.
+    @discardableResult
+    func saveProfile(uid: String) async -> Bool {
         let data = payload()
         _ = try? await Firestore.firestore().collection("users").document(uid).setData(data, merge: true)
-        _ = try? await Backend.call(.bootstrapProfile, data)
+        do {
+            _ = try await Backend.call(.bootstrapProfile, data)
+        } catch {
+            if FunctionsFailure(error).message == "age_restricted" { return false }
+        }
         if !shownLegalVersions.isEmpty {
             try? await LegalGate.shared.accept(shownLegalVersions, source: "register")
         }
+        return true
+    }
+}
+
+/// Birth date chosen actively (M2): year / month / day menus start EMPTY, no preset date is offered.
+struct BirthDatePicker: View {
+    @Binding var date: Date?
+    @State private var year: Int?
+    @State private var month: Int?
+    @State private var day: Int?
+
+    private static var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.locale = L10n.shared.locale
+        return c
+    }
+
+    private var years: [Int] {
+        let now = Self.calendar.component(.year, from: Date())
+        return Array(stride(from: now, through: now - 110, by: -1))
+    }
+
+    private var title: String {
+        T("label_birthdate").replacingOccurrences(of: #"\s*\([^)]*\)\s*$"#, with: "", options: .regularExpression)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.subheadline).foregroundStyle(Radar.textSec)
+            HStack(spacing: 6) {
+                Picker(T("ios_year"), selection: $year) {
+                    Text(T("ios_year")).tag(Int?.none)
+                    ForEach(years, id: \.self) { y in Text(String(y)).tag(Int?.some(y)) }
+                }
+                Picker(T("ios_month"), selection: $month) {
+                    Text(T("ios_month")).tag(Int?.none)
+                    ForEach(Array(1...12), id: \.self) { m in Text(Self.monthName(m)).tag(Int?.some(m)) }
+                }
+                Picker(T("ios_day"), selection: $day) {
+                    Text(T("ios_day")).tag(Int?.none)
+                    ForEach(Array(1...31), id: \.self) { d in Text(String(d)).tag(Int?.some(d)) }
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(Radar.accent)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .radarField()
+        .onAppear(perform: load)
+        .onChange(of: year) { _, _ in sync() }
+        .onChange(of: month) { _, _ in sync() }
+        .onChange(of: day) { _, _ in sync() }
+    }
+
+    private static func monthName(_ m: Int) -> String {
+        let names = calendar.standaloneMonthSymbols
+        return names.indices.contains(m - 1) ? names[m - 1] : String(m)
+    }
+
+    private func load() {
+        guard let date, year == nil, month == nil, day == nil else { return }
+        let c = Self.calendar.dateComponents([.year, .month, .day], from: date)
+        year = c.year; month = c.month; day = c.day
+    }
+
+    private func sync() {
+        guard let year, let month, let day else { date = nil; return }
+        let cal = Self.calendar
+        // 31 → the last day of a shorter month (re-runs sync through onChange).
+        if let first = cal.date(from: DateComponents(year: year, month: month, day: 1)),
+           let days = cal.range(of: .day, in: .month, for: first)?.count, day > days {
+            self.day = days
+            return
+        }
+        guard let d = cal.date(from: DateComponents(year: year, month: month, day: day)), d <= Date() else {
+            date = nil; return
+        }
+        date = d
     }
 }
 
@@ -82,11 +167,7 @@ struct ProfileFormFields: View {
             TextField(T("label_display_name"), text: $form.nickname).textContentType(.nickname).radarField()
             TextField(T("label_username_field"), text: $form.username)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.username).radarField()
-            DatePicker(T("label_birthdate").replacingOccurrences(of: " (YYYY-MM-DD)", with: ""),
-                       selection: Binding(get: { form.birthdate ?? Calendar.current.date(byAdding: .year, value: -20, to: Date())! },
-                                          set: { form.birthdate = $0 }),
-                       in: ...Date(), displayedComponents: .date)
-                .foregroundStyle(Radar.textSec).radarField()
+            BirthDatePicker(date: $form.birthdate)
             Picker(T("label_gender"), selection: $form.genderIndex) {
                 ForEach(ProfileFormState.genderKeys.indices, id: \.self) { i in
                     Text(T(ProfileFormState.genderKeys[i])).tag(i)
@@ -167,7 +248,12 @@ struct RegisterView: View {
             message = T("status_registering")
             let result = try await Auth.auth().createUser(withEmail: mail, password: password)
             try? await AuthService.sendVerification(user: result.user)
-            await form.saveProfile(uid: result.user.uid)
+            guard await form.saveProfile(uid: result.user.uid) else {
+                // Under 18 (server side too): no account to verify; Backend.call signed out.
+                AuthService.signOut()
+                message = T("safety_age_restricted")
+                return
+            }
             if let ref = session.pendingReferral {
                 _ = try? await Backend.call(.claimReferral, ["referralCode": ref])
                 session.pendingReferral = nil
@@ -229,7 +315,7 @@ struct CompleteProfileView: View {
         } catch {
             message = T("error_username_verify_failed", ServerErrorText.of(error)); return
         }
-        await form.saveProfile(uid: uid)
+        guard await form.saveProfile(uid: uid) else { return }   // age_restricted: already signed out
         if let ref = session.pendingReferral {
             _ = try? await Backend.call(.claimReferral, ["referralCode": ref])
             session.pendingReferral = nil

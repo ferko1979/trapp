@@ -15,6 +15,8 @@ struct RankingView: View {
     @State private var global: LoadState = .loading
     @State private var friends: LoadState = .loading
     @State private var alliance: LoadState = .loading
+    @State private var report: SafetyTarget?
+    @State private var block: SafetyTarget?
     private var myUid: String { Auth.auth().currentUser?.uid ?? "" }
 
     var body: some View {
@@ -38,6 +40,7 @@ struct RankingView: View {
             }
             .radarBackground()
             .navigationTitle(T("title_ranking"))
+            .playerSafety(report: $report, block: $block)
             .task(id: period) { await loadGlobal() }
             .task { await loadFriends(); await loadAlliance() }
         }
@@ -65,6 +68,17 @@ struct RankingView: View {
                         Text(e.points.formatted()).font(.headline.monospacedDigit()).foregroundStyle(Radar.gold)
                     }
                     .listRowBackground(e.isMe ? Radar.surface2 : Radar.bg)
+                    .contextMenu {
+                        // J3: long-press another player → report / block.
+                        if !e.isMe && !e.uid.isEmpty {
+                            Button { report = SafetyTarget(uid: e.uid, username: e.name) } label: {
+                                Label(T("safety_report"), systemImage: "flag")
+                            }
+                            Button(role: .destructive) { block = SafetyTarget(uid: e.uid, username: e.name) } label: {
+                                Label(T("safety_block"), systemImage: "hand.raised")
+                            }
+                        }
+                    }
                 }
             }
             .listStyle(.plain)

@@ -14,6 +14,7 @@ struct RootView: View {
             case .forceUpdate: ForceUpdateView()
             case .signedOut: LoginView()
             case .needsProfile: CompleteProfileView()
+            case .needsAge: AgeConfirmView()
             case .ready: MainTabView()
             }
         }
@@ -24,6 +25,10 @@ struct RootView: View {
                 .environmentObject(session)
                 .interactiveDismissDisabled()
         }
+        .alert(T("app_name"), isPresented: Binding(get: { session.notice != nil },
+                                                   set: { if !$0 { session.notice = nil } })) {
+            Button(T("action_close"), role: .cancel) {}
+        } message: { Text(session.notice ?? "") }
         .alert(T("app_name"), isPresented: $session.softUpdateAvailable) {
             Button(T("action_update_now")) { openURL(AppInfo.appStoreURL) }
             Button(T("action_later"), role: .cancel) {}

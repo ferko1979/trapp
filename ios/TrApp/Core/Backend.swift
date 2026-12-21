@@ -16,6 +16,7 @@ enum Fn: String, CaseIterable {
     case startTrapPlacement, tapTrapPlacement, cancelTrapPlacement
     case revealNearbyTrap, startTrapDisarm, tapTrapDisarm, cancelTrapDisarm, disarmAndCollectTrap
     case getMyTrapInventory, getUserInventory, useCard, applyRefillAdReward
+    case listTrapDefinitions   // trap catalog incl. `assets` (scene pictures), loaded only when needed
     case setHomeBase, removeHomeBase
     case claimLoginReward, claimHourlyDay1Reward
     // Profile / ranking / points
@@ -36,6 +37,8 @@ enum Fn: String, CaseIterable {
     // AJANDEKKOD-KARACSONY-FUNKCIOK-2026-12-05 §3–4 (nearbyTraps.ts written, referral.ts not yet):
     case getNearbyTraps, getMyReferral, applyReferralCode
     case setWeeklyDigestOptOut, setNewsletterOptIn
+    // VEDELEM-ATNEZES-2026-12-06: age gate (K1/M2), block + report (J3)
+    case confirmAge, blockUser, unblockUser, listBlockedUsers, reportUser
 }
 
 /// Thin async wrapper around Firebase callable functions.
@@ -55,6 +58,11 @@ enum Backend {
             // A gameplay callable refused us because new legal versions must be accepted first.
             if LegalGate.isRequiredError(error) {
                 await LegalGate.shared.onServerRefused()
+            }
+            // K1/M2: the account is under 18 / locked → message + sign-out, wherever it surfaces.
+            let f = FunctionsFailure(error)
+            if f.code == .failedPrecondition, f.message == "age_restricted" {
+                await Session.shared.restrictAge()
             }
             throw error
         }
@@ -85,6 +93,13 @@ struct FunctionsFailure {
     }
 
     var isFailedPrecondition: Bool { code == .failedPrecondition }
+
+    /// `HttpsError.details` as a map (the SDK hands it over decoded: NSDictionary / NSNumber).
+    var detailsMap: [String: Any] { details as? [String: Any] ?? [:] }
+    /// Machine-readable refusal reason, e.g. `details = {reason: "safe_place_limit", value: 2}` (12-07).
+    var reason: String? { detailsMap.str("reason") }
+    /// The number that goes with `reason` (limit, metres, …).
+    var reasonValue: Double? { detailsMap.double("value") }
 }
 
 // MARK: - Untyped response helpers (server maps → Swift values)

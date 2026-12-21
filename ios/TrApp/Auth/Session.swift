@@ -12,6 +12,7 @@ final class Session: ObservableObject {
         case forceUpdate
         case signedOut
         case needsProfile      // Apple / Google account without a TrApp profile yet
+        case needsAge          // existing account without a birth date: one-time confirmAge (K1/M2)
         case ready
     }
 
@@ -20,6 +21,8 @@ final class Session: ObservableObject {
     @Published private(set) var uid: String?
     /// Referral code from an invite universal link (claimed after registration).
     @Published var pendingReferral: String?
+    /// One-off message shown over the login screen (e.g. the 18+ refusal, "age_restricted").
+    @Published var notice: String?
 
     private var authHandle: AuthStateDidChangeListenerHandle?
     private var started = false
@@ -56,11 +59,24 @@ final class Session: ObservableObject {
         let db = Firestore.firestore()
         _ = try? await db.collection("users").document(user.uid).updateData(["locale": L10n.shared.apiLang])
 
+        let snap = try? await db.collection("users").document(user.uid).getDocument()
+        let doc = snap?.data()
         if !isPassword {
-            let snap = try? await db.collection("users").document(user.uid).getDocument()
-            let username = snap?.data()?["username"] as? String ?? ""
+            let username = doc?["username"] as? String ?? ""
             if username.isEmpty {
                 route = .needsProfile
+                return
+            }
+        }
+        // K1/M2 (real 18+): a minor / locked account is signed out with a message; an older account
+        // without a birth date confirms it once (confirmAge). Unreadable doc (offline) → no prompt.
+        if let doc {
+            if Self.isAgeRestricted(doc) {
+                restrictAge()
+                return
+            }
+            if !Self.hasBirthDate(doc) && !UserDefaults.standard.bool(forKey: Self.ageOkKey(user.uid)) {
+                route = .needsAge
                 return
             }
         }
@@ -71,6 +87,33 @@ final class Session: ObservableObject {
 
     func profileCompleted() {
         Task { await evaluate(Auth.auth().currentUser) }
+    }
+
+    /// AgeConfirmView: confirmAge accepted the birth date (or the old backend lacks it and the
+    /// local check passed) — remembered per account so the prompt never loops.
+    func ageConfirmed() {
+        if let uid = Auth.auth().currentUser?.uid { UserDefaults.standard.set(true, forKey: Self.ageOkKey(uid)) }
+        Task { await evaluate(Auth.auth().currentUser) }
+    }
+
+    /// Server answer "age_restricted" (bootstrapProfile / confirmAge / a locked account) or a
+    /// minor account: localized message + sign-out.
+    func restrictAge() {
+        notice = T("safety_age_restricted")
+        guard Auth.auth().currentUser != nil || route != .signedOut else { return }
+        signOut()
+    }
+
+    static func ageOkKey(_ uid: String) -> String { "age_confirmed_\(uid)" }
+
+    static func isAgeRestricted(_ d: [String: Any]) -> Bool {
+        (d["ageGroup"] as? String) == "minor" || (d["ageRestricted"] as? Bool) == true
+    }
+
+    static func hasBirthDate(_ d: [String: Any]) -> Bool {
+        guard let v = d["birthDate"], !(v is NSNull) else { return false }
+        if let s = v as? String { return !s.trimmingCharacters(in: .whitespaces).isEmpty }
+        return true
     }
 
     func signOut() {

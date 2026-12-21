@@ -44,6 +44,7 @@ struct ProfileView: View {
     @State private var check: UsernameCheck = .unchanged
     @State private var saving = false
     @State private var showLanguage = false
+    @State private var showSafety = false
     @State private var legalDoc: String?
     @State private var showEmailChange = false
     @State private var newEmail = ""
@@ -94,6 +95,15 @@ struct ProfileView: View {
                     }
                 } header: { Text(T("news_title")) }
                 Section {
+                    // J3: blocked players (unblock); E1: the safety notice again.
+                    NavigationLink { BlockedUsersView() } label: {
+                        Label(T("safety_blocked_title"), systemImage: "hand.raised.fill")
+                    }
+                    Button { showSafety = true } label: {
+                        Label(T("safety_tips_title"), systemImage: "exclamationmark.shield.fill")
+                    }
+                }
+                Section {
                     Button(T("legal_terms_of_use")) { legalDoc = LegalGate.docTerms }
                     Button(T("legal_privacy_policy")) { legalDoc = LegalGate.docPrivacy }
                     Button(T("legal_purchase_policy")) { legalDoc = LegalGate.docPurchase }
@@ -113,6 +123,7 @@ struct ProfileView: View {
             .task { await referral.load() }
             .task(id: username) { await checkUsername() }
             .sheet(isPresented: $showLanguage) { LanguagePickerView() }
+            .sheet(isPresented: $showSafety) { SafetyNoticeView(buttonTitle: T("action_close")) { showSafety = false } }
             .sheet(item: Binding(get: { legalDoc.map(IdentifiedDoc.init) }, set: { legalDoc = $0?.doc })) {
                 LegalDocumentView(doc: $0.doc)
             }

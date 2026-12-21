@@ -7,6 +7,10 @@ import CoreLocation
 final class LocationService: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published private(set) var location: CLLocation?
     @Published private(set) var authorization: CLAuthorizationStatus
+    /// M8: iOS has not asked yet and the rationale (LocationRationaleView) was never shown →
+    /// the map shows it first; "Continue" calls rationaleAccepted() → system prompt.
+    @Published private(set) var needsRationale = false
+    private static let rationaleKey = "location_rationale_shown_v1"
     var onUpdate: ((CLLocation) -> Void)?
 
     private let manager = CLLocationManager()
@@ -25,9 +29,24 @@ final class LocationService: NSObject, ObservableObject, CLLocationManagerDelega
 
     func start() {
         switch manager.authorizationStatus {
-        case .notDetermined: manager.requestWhenInUseAuthorization()
+        case .notDetermined:
+            if UserDefaults.standard.bool(forKey: Self.rationaleKey) {
+                manager.requestWhenInUseAuthorization()
+            } else {
+                needsRationale = true
+            }
         case .authorizedWhenInUse, .authorizedAlways: manager.startUpdatingLocation()
         default: break
+        }
+    }
+
+    func rationaleAccepted() {
+        UserDefaults.standard.set(true, forKey: Self.rationaleKey)
+        needsRationale = false
+        if manager.authorizationStatus == .notDetermined {
+            manager.requestWhenInUseAuthorization()
+        } else {
+            start()
         }
     }
 

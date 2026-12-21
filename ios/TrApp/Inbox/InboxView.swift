@@ -253,12 +253,36 @@ struct ConversationView: View {
     @State private var messages: [ChatMessage] = []
     @State private var draft = ""
     @State private var sending = false
+    @State private var report: SafetyTarget?
+    @State private var block: SafetyTarget?
+    @Environment(\.dismiss) private var dismiss
+
+    /// J3: report (with the conversation as context) / block the other player.
+    private var other: SafetyTarget {
+        SafetyTarget(uid: otherUid, username: otherUsername, context: ["conversationId": conversationId])
+    }
 
     var body: some View {
         ChatThread(messages: messages, draft: $draft, sending: sending,
                    emptyText: T("chat_thread_empty", otherUsername)) { await send() }
             .navigationTitle("@\(otherUsername)")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if !otherUid.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            Button { report = other } label: { Label(T("safety_report"), systemImage: "flag") }
+                            Button(role: .destructive) { block = other } label: {
+                                Label(T("safety_block"), systemImage: "hand.raised")
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                        }
+                        .accessibilityLabel(T("action_menu"))
+                    }
+                }
+            }
+            .playerSafety(report: $report, block: $block) { dismiss() }
             .task { await load() }
     }
 

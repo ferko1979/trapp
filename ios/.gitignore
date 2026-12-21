@@ -10,3 +10,4 @@ DerivedData/
 build/
 *.xcresult
 .swiftpm/
+__pycache__/

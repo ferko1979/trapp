@@ -11,6 +11,7 @@ import FirebaseMessaging
 ///   trapped / victory overlay when the player opens the app (first writer wins);
 /// - "news" (admin broadcast): tap → CTA (subscription / url) or the news item, + markNewsOpened;
 /// - "trap_nearby" (title/body localised by the server): tap → map;
+/// - "trap_disarmed" (12-21: with `trapTypeId`): queued, the map shows the `disarmed_owner` scene;
 /// - "promo" (local notification from PromoManager): tap → logPromoEvent click + CTA.
 /// - users/{uid}.fcmLocale = app language, so server-side texts come in the player's language.
 /// Requires the APNs auth key uploaded to Firebase (see BUILD.md).
@@ -20,10 +21,28 @@ final class PushService: NSObject, ObservableObject {
 
     static let pendingTrappedKey = "pending_trapped_event"
     static let pendingVictoryKey = "pending_capture_victory_event"
+    /// "trap_disarmed" (12-21, payload has `trapTypeId`): the owner's `disarmed_owner` trap scene.
+    static let pendingDisarmedKey = "pending_trap_disarmed_event"
+    /// Posted (any thread) after a push queued an event, so the open map can show it at once.
+    nonisolated static let eventQueuedNotification = Notification.Name("TrAppPushEventQueued")
 
     func configure() {
         Messaging.messaging().delegate = self
         UNUserNotificationCenter.current().delegate = self
+        registerCategories()
+    }
+
+    /// M4 (VEDELEM-ATNEZES-2026-12-06): capture pushes ("trap_captured" / "trap_captured_you") use
+    /// this category, so with "Show previews: When unlocked / Never" the lock screen shows only a
+    /// neutral placeholder instead of who caught whom. The category comes from the APNs payload
+    /// (`aps.category`) or is set by the Notification Service Extension (same identifier).
+    static let trapCategory = "trap_event"
+
+    func registerCategories() {
+        let trap = UNNotificationCategory(identifier: Self.trapCategory, actions: [], intentIdentifiers: [],
+                                          hiddenPreviewsBodyPlaceholder: T("notif_public_event"),
+                                          options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([trap])
     }
 
     /// Asks for notification permission (once) and registers with APNs.
@@ -58,6 +77,7 @@ final class PushService: NSObject, ObservableObject {
 
     /// Called after an in-app language change (Android LocaleManager → fcmLocale).
     func syncLocale() {
+        registerCategories()   // placeholder text in the new language
         guard let uid = Auth.auth().currentUser?.uid else { return }
         Firestore.firestore().collection("users").document(uid)
             .updateData(["fcmLocale": L10n.shared.apiLang]) { _ in }
@@ -89,6 +109,7 @@ final class PushService: NSObject, ObservableObject {
                 "emoji": d["emoji"] ?? "", "imageUrl": d["imageUrl"] ?? "", "effectKind": d["effectKind"] ?? "warning",
                 "effectValue": Double(d["effectValue"] ?? "") ?? 0, "ownerUid": d["ownerUid"] ?? "",
                 "ownerUsername": d["ownerUsername"] ?? "",
+                "trapId": d["trapId"] ?? "", "captureId": d["captureId"] ?? "",
             ]
             save(event, key: pendingTrappedKey)
         case "trap_captured":
@@ -99,6 +120,11 @@ final class PushService: NSObject, ObservableObject {
                 "capturedUsername": d["capturedUsername"] ?? "",
             ]
             save(event, key: pendingVictoryKey)
+        case "trap_disarmed":
+            // Latest one wins; GameViewModel shows the scene only when the trap type has a picture.
+            let event: [String: Any] = ["trapTypeId": d["trapTypeId"] ?? "", "trapId": d["trapId"] ?? ""]
+            save(event, key: pendingDisarmedKey)
+            NotificationCenter.default.post(name: eventQueuedNotification, object: nil)
         default: break
         }
     }

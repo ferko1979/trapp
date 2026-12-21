@@ -60,7 +60,7 @@ final class L10n: ObservableObject {
     // MARK: Lookup
 
     func tr(_ key: String) -> String {
-        if let o = overrides[key], !o.isEmpty { return o }
+        if let o = overrides[key], !o.isEmpty { return Self.iosFormat(o) }
         let v = bundle.localizedString(forKey: key, value: nil, table: nil)
         if v != key { return v }
         return Bundle.main.localizedString(forKey: key, value: key, table: nil)
@@ -99,6 +99,14 @@ final class L10n: ObservableObject {
     private static func bundle(for lang: String) -> Bundle {
         if let path = Bundle.main.path(forResource: lang, ofType: "lproj"), let b = Bundle(path: path) { return b }
         return Bundle.main
+    }
+
+    /// Server overrides are written in Android format (`%s`, `%1$s`); iOS `String(format:)`
+    /// needs `%@` for strings, otherwise the text is garbled or the app crashes.
+    /// A literal `%%s` stays untouched.
+    nonisolated static func iosFormat(_ s: String) -> String {
+        guard s.contains("%") else { return s }
+        return s.replacingOccurrences(of: "(?<!%)%(\\d+\\$)?s", with: "%$1@", options: .regularExpression)
     }
 
     private static func loadOverrides(_ lang: String) -> [String: String] {

@@ -57,6 +57,8 @@ struct SubscriptionView: View {
     @State private var couponBusy = false
     @State private var couponError: String?
     @State private var showOfferCode = false
+    /// J4: required before any purchase (express request + loss of the 14-day withdrawal right).
+    @State private var waiverAccepted = false
     /// A code from a push / promo CTA or a link is validated right away (once).
     @State private var autoRedeem: Bool
 
@@ -83,6 +85,7 @@ struct SubscriptionView: View {
                 }
                 if hasPeriodToggle { periodToggle }
                 if !buyable.isEmpty { couponCard }
+                if !buyable.isEmpty { waiverCard }
                 ForEach(shown) { packageCard($0) }
 
                 Button(T("ios_restore_purchases")) { Task { await restore() } }
@@ -190,8 +193,23 @@ struct SubscriptionView: View {
                         Task { await buy(p) }
                     }
                     .buttonStyle(RadarButtonStyle())
-                    .disabled(store.purchasingProductId != nil)
+                    .disabled(store.purchasingProductId != nil || !waiverAccepted)
                 }
+            }
+        }
+    }
+
+    /// J4: mandatory checkbox before the App Store sheet (45/2014. Korm. rendelet 29. § (1) m).
+    private var waiverCard: some View {
+        RadarCard {
+            Toggle(isOn: $waiverAccepted) {
+                Text(T("waiver_checkbox")).font(.footnote).foregroundStyle(Radar.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .toggleStyle(.switch)
+            .tint(Radar.accent)
+            if !waiverAccepted {
+                Text(T("ios_withdrawal_waiver_required")).font(.caption).foregroundStyle(Radar.textMuted)
             }
         }
     }
@@ -355,10 +373,15 @@ struct SubscriptionView: View {
     }
 
     private func buy(_ p: Package) async {
+        guard waiverAccepted else {
+            Toaster.shared.show(T("ios_withdrawal_waiver_required"), seconds: 4)
+            return
+        }
         let used = coupon?.packageId == p.id ? coupon : nil
+        let waiver = StoreService.WithdrawalWaiver(at: Date(), locale: L10n.shared.localeTag)
         do {
             let outcome = try await store.purchase(productId: p.appStoreProductId, packageId: p.id,
-                                                   coupon: used?.storeOffer)
+                                                   coupon: used?.storeOffer, waiver: waiver)
             // StoreService settles (active / pending) or releases (cancelled) the reservation.
             if used != nil { coupon = nil }
             switch outcome {

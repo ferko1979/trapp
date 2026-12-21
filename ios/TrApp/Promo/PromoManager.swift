@@ -132,8 +132,9 @@ final class PromoManager: ObservableObject {
                 default: return false
                 }
             },
-            Publishers.CombineLatest3(game.$trapped.map { $0 != nil }, game.$reward.map { $0 != nil },
-                                      game.$victory.map { $0 != nil }).map { $0 || $1 || $2 }
+            Publishers.CombineLatest4(game.$trapped.map { $0 != nil }, game.$reward.map { $0 != nil },
+                                      game.$victory.map { $0 != nil },
+                                      game.$sceneEvent.map { $0 != nil }).map { $0 || $1 || $2 || $3 }
         )
         .map { $0 || $1 || $2 || $3 }
         .removeDuplicates()

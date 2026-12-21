@@ -55,6 +55,7 @@ enum ServerErrorText {
         func has(_ s: String) -> Bool { m.range(of: s, options: .caseInsensitive) != nil }
 
         if m == LegalGate.errorRequired { return Res(key: "legal_gate_required_error") }
+        if m == "age_restricted" { return Res(key: "safety_age_restricted") }
         if m.hasPrefix("inside-trap-zone") || has("inside the trap zone") { return Res(key: "error_inside_trap_zone") }
         if m.hasPrefix("closer:") {
             let needed = Int(m.split(separator: ":").dropFirst().first ?? "") ?? 0

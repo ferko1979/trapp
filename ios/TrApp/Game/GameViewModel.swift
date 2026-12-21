@@ -3,6 +3,7 @@ import CoreLocation
 import Combine
 import FirebaseAuth
 import FirebaseFirestore
+import FirebaseFunctions
 
 /// Map screen state (port of the game parts of Android GameActivity + GameViewModel):
 /// 2 Firestore listeners (own user doc, own traps) + the nearby active traps from the
@@ -31,7 +32,8 @@ final class GameViewModel: ObservableObject {
     @Published private(set) var xp = 0
     @Published private(set) var levelName = ""
     @Published private(set) var membership = "free"
-    @Published private(set) var homeBase: HomeBase?
+    /// Every stored safe place in order (12-07); the first `bag.safeCount` are active, the rest paused.
+    @Published private(set) var homeBases: [HomeBase] = []
 
     // Map
     @Published private(set) var activeTraps: [MapTrap] = []
@@ -50,13 +52,15 @@ final class GameViewModel: ObservableObject {
     @Published var trapped: TrappedEvent?
     @Published var victory: CaptureVictoryEvent?
     @Published var reward: RewardEvent?
+    /// Stand-alone trap scene (placement done / "your trap was disarmed"), only when the trap type
+    /// has a picture or clip for it (12-21); otherwise the old toast / nothing.
+    @Published var sceneEvent: TrapSceneEvent?
 
     let location = LocationService()
     let disarm = DisarmViewModel()
 
     private let db = Firestore.firestore()
     private var listeners: [ListenerRegistration] = []
-    private var activeDocs: [QueryDocumentSnapshot] = []
     private var myDocs: [QueryDocumentSnapshot] = []
     private var previousMembership: String?
     private var running = false
@@ -83,14 +87,19 @@ final class GameViewModel: ObservableObject {
     private var nearbyInFlight = false
     private var mapVisible = false
     private var inForeground = true
-    /// true once the callable answered not-found / unimplemented (old backend): old status listener.
-    private var legacyActiveListener = false
-    private var activeListener: ListenerRegistration?
+    // M7 (VEDELEM-ATNEZES-2026-12-06): the old worldwide `traps where status == active` fallback
+    // listener is gone. Other players' traps come ONLY from getNearbyTraps; the client reads only its
+    // own traps directly (ownerUid listener).
 
     init() {
         // Nested observable objects: re-render the map when the disarm state or location changes.
         disarm.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &forwards)
         location.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &forwards)
+        // A push queued an event while the app is open (e.g. "trap_disarmed" in the foreground).
+        NotificationCenter.default.publisher(for: PushService.eventQueuedNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in Task { @MainActor in self?.onPushEventQueued() } }
+            .store(in: &forwards)
     }
 
     private var uid: String? { Auth.auth().currentUser?.uid }
@@ -120,7 +129,6 @@ final class GameViewModel: ObservableObject {
         guard running else { return }
         running = false
         listeners.forEach { $0.remove() }; listeners = []
-        activeListener?.remove(); activeListener = nil
         nearbyPoll?.cancel(); nearbyPoll = nil
         nearbyCenter = nil
         location.stop()
@@ -159,11 +167,7 @@ final class GameViewModel: ObservableObject {
         username = d.str("username")
         xp = d.int("xp") ?? 0
         levelName = d.string("levelName")
-        if let hb = d.map("homeBase"), let lat = hb.double("lat"), let lng = hb.double("lng") {
-            homeBase = HomeBase(coordinate: .init(latitude: lat, longitude: lng), radiusMeters: hb.double("radiusMeters") ?? 100)
-        } else {
-            homeBase = nil
-        }
+        homeBases = HomeBase.list(from: d)
         PromoManager.shared.notificationsOptedOut = d.bool("newsPushOptOut")
         let m = d.string("membership", "free")
         if let prev = previousMembership, prev != m {
@@ -176,28 +180,18 @@ final class GameViewModel: ObservableObject {
 
     private func rebuildTraps() {
         let me = uid
-        if legacyActiveListener {
-            activeTraps = activeDocs.compactMap { doc in
-                let d = doc.data()
-                guard let lat = d.double("lat"), let lng = d.double("lng") else { return nil }
-                let owner = d.str("ownerUid")
-                return MapTrap(id: doc.documentID, coordinate: .init(latitude: lat, longitude: lng), ownerUid: owner,
-                               trapTypeId: d.string("trapTypeId"), status: "active", isMine: owner == me)
-            }
-        } else {
-            // My own active traps come live from the ownerUid listener (a freshly placed trap shows
-            // at once); the others from the last getNearbyTraps answer.
-            let mineActive: [MapTrap] = myDocs.compactMap { doc in
-                let d = doc.data()
-                guard d.str("status") == "active", let lat = d.double("lat"), let lng = d.double("lng") else { return nil }
-                return MapTrap(id: doc.documentID, coordinate: .init(latitude: lat, longitude: lng), ownerUid: me,
-                               trapTypeId: d.string("trapTypeId"), status: "active", isMine: true)
-            }
-            let mineIds = Set(mineActive.map(\.id))
-            let myAll = Set(myDocs.map(\.documentID))
-            // A nearby "isMine" trap that my listener knows as non-active is a ghost, not an active marker.
-            activeTraps = mineActive + nearby.filter { !mineIds.contains($0.id) && !($0.isMine && myAll.contains($0.id)) }
+        // My own active traps come live from the ownerUid listener (a freshly placed trap shows
+        // at once); the others from the last getNearbyTraps answer.
+        let mineActive: [MapTrap] = myDocs.compactMap { doc in
+            let d = doc.data()
+            guard d.str("status") == "active", let lat = d.double("lat"), let lng = d.double("lng") else { return nil }
+            return MapTrap(id: doc.documentID, coordinate: .init(latitude: lat, longitude: lng), ownerUid: me,
+                           trapTypeId: d.string("trapTypeId"), status: "active", isMine: true)
         }
+        let mineIds = Set(mineActive.map(\.id))
+        let myAll = Set(myDocs.map(\.documentID))
+        // A nearby "isMine" trap that my listener knows as non-active is a ghost, not an active marker.
+        activeTraps = mineActive + nearby.filter { !mineIds.contains($0.id) && !($0.isMine && myAll.contains($0.id)) }
         let activeIds = Set(activeTraps.map(\.id))
         myGhostTraps = myDocs.compactMap { doc in
             let d = doc.data()
@@ -217,7 +211,7 @@ final class GameViewModel: ObservableObject {
     }
 
     private func updateNearbyPolling() {
-        let want = running && mapVisible && inForeground && !legacyActiveListener
+        let want = running && mapVisible && inForeground
         if !want { nearbyPoll?.cancel(); nearbyPoll = nil; return }
         guard nearbyPoll == nil else { return }
         nearbyPoll = Task { [weak self] in
@@ -230,7 +224,7 @@ final class GameViewModel: ObservableObject {
     }
 
     private func refreshNearby() async {
-        guard running, !legacyActiveListener, !nearbyInFlight, let loc = location.location else { return }
+        guard running, !nearbyInFlight, let loc = location.location else { return }
         nearbyInFlight = true
         defer { nearbyInFlight = false }
         do {
@@ -246,23 +240,9 @@ final class GameViewModel: ObservableObject {
             nearbyCenter = loc
             rebuildTraps()
         } catch {
-            switch FunctionsFailure(error).code {
-            case .notFound, .unimplemented:
-                startLegacyActiveListener()   // backend without getNearbyTraps yet
-            default:
-                break                          // keep the last list; next tick / move retries
-            }
-        }
-    }
-
-    /// Old behaviour (all active traps, direct read): only while getNearbyTraps is missing.
-    private func startLegacyActiveListener() {
-        guard !legacyActiveListener else { return }
-        legacyActiveListener = true
-        nearbyPoll?.cancel(); nearbyPoll = nil
-        activeListener = db.collection("traps").whereField("status", isEqualTo: "active").addSnapshotListener { [weak self] snap, _ in
-            guard let self, let snap else { return }
-            Task { @MainActor in self.activeDocs = snap.documents; self.rebuildTraps() }
+            // Silent on purpose: keep the last list; the next tick / move retries. This includes
+            // failed-precondition "location_rejected" (V6: centre too far from the stored position)
+            // and an old backend without getNearbyTraps (then only my own traps are shown — M7).
         }
     }
 
@@ -275,7 +255,7 @@ final class GameViewModel: ObservableObject {
     // MARK: Location loop
 
     private func onLocation(_ loc: CLLocation) {
-        if mapVisible, inForeground, !legacyActiveListener,
+        if mapVisible, inForeground,
            nearbyCenter.map({ loc.distance(from: $0) > Self.nearbyRefetchMeters }) ?? true {
             Task { await refreshNearby() }
         }
@@ -287,18 +267,20 @@ final class GameViewModel: ObservableObject {
         if let last = lastSent, loc.distance(from: last) < 5.5 { return }
         // 2. Back-off after repeated failures / App Check throttling (5 min)
         if let until = throttledUntil, Date() < until { return }
-        guard !locationInFlight, let uid else { return }
+        guard !locationInFlight, uid != nil else { return }
         locationInFlight = true
 
-        db.collection("player_locations").document(uid).setData([
-            "lat": loc.coordinate.latitude, "lng": loc.coordinate.longitude, "updatedAt": FieldValue.serverTimestamp(),
-        ]) { _ in }
+        // No direct player_locations write (the rules forbid it): the server stores the position
+        // from updatePlayerLocation only.
+        var payload: [String: Any] = ["lat": loc.coordinate.latitude, "lng": loc.coordinate.longitude]
+        if loc.horizontalAccuracy >= 0 { payload["accuracy"] = loc.horizontalAccuracy }
+        if loc.sourceInformation?.isSimulatedBySoftware == true { payload["mock"] = true }
+        let body = payload
 
         Task {
             defer { locationInFlight = false }
             do {
-                let data = try await Backend.call(.updatePlayerLocation,
-                                                  ["lat": loc.coordinate.latitude, "lng": loc.coordinate.longitude])
+                let data = try await Backend.call(.updatePlayerLocation, body)
                 failures = 0; throttledUntil = nil; lastSent = loc
                 if data.bool("captured") {
                     showTrapped(TrappedEvent(data))
@@ -311,9 +293,16 @@ final class GameViewModel: ObservableObject {
                 if safe { return }
                 disarm.onLocationResponse(data)
             } catch {
+                let f = FunctionsFailure(error)
+                if f.code == .failedPrecondition, f.message.contains("location_rejected") {
+                    // V6: an implausible jump was refused. Silent: no message, no growing back-off;
+                    // the next fix is sent normally (lastSent stays the last accepted one).
+                    throttledUntil = Date().addingTimeInterval(5)
+                    return
+                }
                 failures = min(failures + 1, 8)
                 let backoff = min(pow(2, Double(failures - 1)), 300)
-                let tooMany = FunctionsFailure(error).message.range(of: "Too many attempts", options: .caseInsensitive) != nil
+                let tooMany = f.message.range(of: "Too many attempts", options: .caseInsensitive) != nil
                 if tooMany || failures >= 8 {
                     throttledUntil = Date().addingTimeInterval(300)
                 } else {
@@ -377,11 +366,16 @@ final class GameViewModel: ObservableObject {
         bagTask = Task {
             do {
                 let d = try await Backend.call(.getMyTrapInventory, ["lang": lang])
-                bag = BagState(items: d.list("items").map(TrapInventoryItem.init),
+                let rows = d.list("items")
+                TrapAssetStore.shared.ingest(rows)
+                bag = BagState(items: rows.map(TrapInventoryItem.init),
                                currentWeight: d.double("currentBagWeight") ?? 0,
                                maxWeight: d.double("bagWeightCapacity") ?? 100,
                                mapMinZoom: d.double("mapMinZoom") ?? 10,
-                               loading: false, error: nil, lastSync: Date())
+                               safeRadius: d.double("safePlaceRadiusMeters") ?? 500,
+                               safeCount: d.int("safePlaceCount") ?? 1,
+                               loading: false, error: nil, lastSync: Date(),
+                               activity: TrapActivity(d.map("activity")))
             } catch {
                 bag.loading = false; bag.error = ServerErrorText.of(error)
             }
@@ -411,7 +405,13 @@ final class GameViewModel: ObservableObject {
             startPlacementProgress(sessionId: sessionId, total: r.int("requiredHoldSeconds") ?? 10,
                                    leave: r.int("placementLeaveSeconds") ?? 5)
         } catch {
-            placementError = T("error_placement_failed", ServerErrorText.of(error))
+            // 12-07 fair play: the server refuses a trap inside the player's own active home base.
+            let f = FunctionsFailure(error)
+            if f.reason == "safe_place_own_base" {
+                placementError = T("web_home_err_own_base", fmtMeters(f.reasonValue ?? bag.safeRadius))
+            } else {
+                placementError = T("error_placement_failed", ServerErrorText.of(error))
+            }
             placementPhase = .idle
         }
     }
@@ -461,9 +461,16 @@ final class GameViewModel: ObservableObject {
     }
 
     private func placementFinished() {
+        let placed = selectedTrap
         placementLoop?.cancel(); placementLoop = nil
         placementPhase = .idle; selectedTrap = nil; placementTarget = nil
-        Toaster.shared.show(T("label_your_trap") + " ✓")
+        // 12-21: the trap type's "placed" picture / clip when it has one, otherwise the old toast.
+        if let placed, TrapAssetStore.shared.scene(.placedOwner, for: placed.trapTypeId) != nil, sceneEvent == nil {
+            sceneEvent = TrapSceneEvent(scene: .placedOwner, trapTypeId: placed.trapTypeId,
+                                        title: T("msg_trap_placed"), subtitle: placed.name)
+        } else {
+            Toaster.shared.show(T("label_your_trap") + " ✓")
+        }
         loadBag()
         // Promo triggers after_placement / placements_total (box waits until the flow is over).
         PromoManager.shared.onPlacementSuccess()
@@ -479,23 +486,59 @@ final class GameViewModel: ObservableObject {
 
     // MARK: Home base
 
-    func setHomeBase(_ c: CLLocationCoordinate2D) async {
+    /// Outcome of a home-base call, shown inside HomeBasesSheet (the root toast is hidden by the sheet).
+    struct HomeBaseResult: Equatable { let ok: Bool; let text: String }
+
+    /// Safe places with their state for the map and the list (index < bag.safeCount = active).
+    var homeBaseZones: [HomeBaseZone] {
+        let count = bag.safeCount
+        return homeBases.enumerated().map { e in HomeBaseZone(base: e.element, index: e.offset, active: e.offset < count) }
+    }
+
+    /// There is room for one more active safe place in the player's plan.
+    var canAddHomeBase: Bool { homeBases.count < bag.safeCount }
+
+    /// Safe place at the current position (12-07): `placeId` moves that place here, nil adds a new
+    /// one (`add: true`). The server only accepts it within 200 m of the last accepted position.
+    func setHomeBase(placeId: String? = nil) async -> HomeBaseResult {
+        guard let c = location.location?.coordinate else { return HomeBaseResult(ok: false, text: T("ios_location_denied")) }
+        var body: [String: Any] = ["lat": c.latitude, "lng": c.longitude]
+        if let placeId { body["placeId"] = placeId } else { body["add"] = true }
         do {
-            try await Backend.call(.setHomeBase, ["lat": c.latitude, "lng": c.longitude])
-            Toaster.shared.show(T("home_base_set_toast"), seconds: 4)
+            let r = try await Backend.call(.setHomeBase, body)
+            applyHomeBaseAnswer(r)
+            return HomeBaseResult(ok: true, text: T("web_home_set_toast"))
         } catch {
-            Toaster.shared.show(T("home_base_set_failed", ServerErrorText.of(error)), seconds: 4)
+            let f = FunctionsFailure(error)
+            let v = f.reasonValue ?? 0
+            let text: String
+            switch f.reason {
+            case "safe_place_limit"?: text = T("web_home_err_limit", Int(v))
+            case "safe_place_overlap"?: text = T("web_home_err_overlap", fmtMeters(v))
+            case "safe_place_rate"?: text = T("web_home_err_rate", Int(v))
+            default: text = T("home_base_set_failed", ServerErrorText.of(error))
+            }
+            return HomeBaseResult(ok: false, text: text)
         }
     }
 
-    func removeHomeBase() async {
+    func removeHomeBase(placeId: String) async -> HomeBaseResult {
         do {
-            try await Backend.call(.removeHomeBase)
-            homeBase = nil; inSafeZone = false
-            Toaster.shared.show(T("home_base_removed"))
+            let r = try await Backend.call(.removeHomeBase, ["placeId": placeId])
+            if r["homeBases"] != nil { homeBases = HomeBase.list(from: r) } else { homeBases.removeAll { $0.id == placeId } }
+            inSafeZone = false   // the next updatePlayerLocation answer sets it again if another place covers us
+            return HomeBaseResult(ok: true, text: T("home_base_removed"))
         } catch {
-            Toaster.shared.show(T("home_base_remove_failed", ServerErrorText.of(error)), seconds: 4)
+            return HomeBaseResult(ok: false, text: T("home_base_remove_failed", ServerErrorText.of(error)))
         }
+    }
+
+    /// setHomeBase answer `{ok, homeBases: [{id, lat, lng}], radiusMeters, safePlaceCount}`: show it at
+    /// once instead of waiting for the users/{uid} listener.
+    private func applyHomeBaseAnswer(_ r: [String: Any]) {
+        if r["homeBases"] != nil { homeBases = HomeBase.list(from: r) }
+        if let radius = r.double("radiusMeters") { bag.safeRadius = radius }
+        if let count = r.int("safePlaceCount") { bag.safeCount = count }
     }
 
     // MARK: Events + rewards
@@ -504,13 +547,39 @@ final class GameViewModel: ObservableObject {
     func showTrapped(_ e: TrappedEvent) {
         guard trapped == nil else { return }
         trapped = e
+        Task { await TrapAssetStore.shared.ensureCatalog(for: e.trapTypeId) }   // caught_victim scene (12-21)
         PromoManager.shared.onCaptured()   // after_capture — shown once the overlay is closed
         SoundPlayer.shared.playTrapped(soundKey: e.soundKey, effectKind: e.effectKind)
     }
 
     private func consumePushEvents() {
         if let t = PushService.takePending(PushService.pendingTrappedKey) { showTrapped(TrappedEvent(t)) }
-        if let v = PushService.takePending(PushService.pendingVictoryKey) { victory = CaptureVictoryEvent(v) }
+        if let v = PushService.takePending(PushService.pendingVictoryKey) {
+            let event = CaptureVictoryEvent(v)
+            victory = event
+            Task { await TrapAssetStore.shared.ensureCatalog(for: event.trapTypeId) }   // caught_owner scene (12-21)
+        }
+        consumeDisarmedEvent()
+    }
+
+    /// PushService posted `eventQueuedNotification`: only the "your trap was disarmed" scene is taken
+    /// right away (trapped / victory keep their old timing: map start + return to the foreground).
+    private func onPushEventQueued() {
+        guard running, inForeground else { return }
+        consumeDisarmedEvent()
+    }
+
+    /// "trap_disarmed" push (now with `trapTypeId`): the owner sees the trap type's `disarmed_owner`
+    /// scene. iOS had no in-app screen for this push, so without a picture nothing is shown (as before).
+    private func consumeDisarmedEvent() {
+        guard let e = PushService.takePending(PushService.pendingDisarmedKey) else { return }
+        let typeId = e.string("trapTypeId")
+        guard !typeId.isEmpty else { return }
+        Task {
+            await TrapAssetStore.shared.ensureCatalog(for: typeId)
+            guard TrapAssetStore.shared.scene(.disarmedOwner, for: typeId) != nil, sceneEvent == nil else { return }
+            sceneEvent = TrapSceneEvent(scene: .disarmedOwner, trapTypeId: typeId, title: T("ios_scene_trap_disarmed_owner"))
+        }
     }
 
     private func claimLoginReward() {
@@ -527,4 +596,16 @@ final class GameViewModel: ObservableObject {
             }
         }
     }
+}
+
+/// "1,5 km" / "500 m" in the app language (webapp `fmtMeters`). Top level = not main-actor isolated.
+func fmtMeters(_ m: Double) -> String {
+    guard m >= 1000 else { return "\(Int(m.rounded())) m" }
+    let f = NumberFormatter()
+    f.locale = L10n.shared.locale
+    f.numberStyle = .decimal
+    f.maximumFractionDigits = 1
+    f.minimumFractionDigits = 0
+    let km = f.string(from: NSNumber(value: m / 1000)) ?? String(format: "%.1f", m / 1000)
+    return km + " km"
 }

@@ -15,7 +15,7 @@ There is no Mac in the current setup, so pick one of these:
 | Option | Cost | Good for | Notes |
 |---|---|---|---|
 | **Xcode Cloud** | 25 compute hours/month included with the Apple Developer Program | TestFlight / App Store builds without a Mac | Setup needs Xcode on a Mac **once**, or the App Store Connect web UI with a connected GitHub repo. Uses `ios/ci_scripts/ci_post_clone.sh`. See §6. |
-| **GitHub Actions `macos-15` runner** | Free for public repos. Private repos are billed at the macOS rate (about 10× Linux minutes). | Every-push compile check, manual TestFlight upload | Copy `ios/ci/github-actions-ios.yml` to `.github/workflows/ios.yml`. See §7. |
+| **GitHub Actions `macos-26` runner** | Free for public repos. Private repos are billed at the macOS rate (about 10× Linux minutes). | Every-push compile check, manual TestFlight upload | Copy `ios/ci/github-actions-ios.yml` to `.github/workflows/ios.yml`. See §7. |
 | **A Mac** (own, borrowed, or rented, e.g. MacinCloud / AWS EC2 Mac) | hardware or rent | Simulator runs, debugging, the first Xcode Cloud setup | Fastest feedback loop. See §2. |
 
 A realistic path:
@@ -35,7 +35,7 @@ open TrApp.xcodeproj
 
 Choose the **TrApp** scheme and an iPhone simulator, then Run.
 
-- **Xcode:** 16 or newer, which ships the iOS 18 SDK. The deployment target is iOS 17.
+- **Xcode:** 26 or newer (App Store Connect accepts only iOS 26 SDK builds since 2026-04-28). The deployment target is iOS 17.
 - **Without `GoogleService-Info.plist`:** the project still **compiles**, but the app stops at launch in `FirebaseApp.configure()`.
 - **Run again after changes:** run `xcodegen generate` again after changing `project.yml` or adding or removing Swift files.
 

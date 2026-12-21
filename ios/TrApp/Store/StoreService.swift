@@ -44,6 +44,40 @@ final class StoreService: ObservableObject {
         }
     }
 
+    /// J4 (VEDELEM-ATNEZES-2026-12-06): the buyer's express request for immediate performance and
+    /// acknowledgement that the 14-day withdrawal right is thereby lost (ticked in SubscriptionView
+    /// before the purchase sheet). Sent with verifyAppStorePurchase as withdrawalWaiverAccepted /
+    /// withdrawalWaiverAt (ISO 8601) / withdrawalWaiverLocale; the server stores it on the purchase
+    /// record and confirms it by e-mail. Kept per product until the server accepted the transaction,
+    /// so an Ask-to-Buy approval or a re-delivered transaction still carries it.
+    struct WithdrawalWaiver: Equatable {
+        let at: Date
+        let locale: String
+    }
+
+    private static let waiverKeyPrefix = "withdrawal_waiver_"
+
+    private static func storeWaiver(_ w: WithdrawalWaiver, productId: String) {
+        UserDefaults.standard.set(["at": w.at.timeIntervalSince1970, "locale": w.locale] as [String: Any],
+                                  forKey: waiverKeyPrefix + productId)
+    }
+
+    private static func storedWaiver(productId: String) -> WithdrawalWaiver? {
+        guard let m = UserDefaults.standard.dictionary(forKey: waiverKeyPrefix + productId),
+              let at = m["at"] as? Double, let locale = m["locale"] as? String else { return nil }
+        return WithdrawalWaiver(at: Date(timeIntervalSince1970: at), locale: locale)
+    }
+
+    private static func clearWaiver(productId: String) {
+        UserDefaults.standard.removeObject(forKey: waiverKeyPrefix + productId)
+    }
+
+    private static func isoString(_ d: Date) -> String {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f.string(from: d)
+    }
+
     @Published private(set) var products: [String: Product] = [:]
     @Published private(set) var purchasingProductId: String?
     private var updatesTask: Task<Void, Never>?
@@ -68,11 +102,13 @@ final class StoreService: ObservableObject {
     /// With `coupon`: the server signs the promotional offer (getIosPromotionalOfferSignature,
     /// which also keeps the reservation alive), the reservation goes along with the JWS to
     /// verifyAppStorePurchase, and a cancel / failure releases it (releaseCouponReservation).
-    func purchase(productId: String, packageId: String, coupon: CouponOffer? = nil) async throws -> Outcome {
+    func purchase(productId: String, packageId: String, coupon: CouponOffer? = nil,
+                  waiver: WithdrawalWaiver? = nil) async throws -> Outcome {
         guard let product = products[productId] else { throw StoreError.productUnavailable }
         guard let token = Self.appAccountToken() else { throw StoreError.notSignedIn }
         purchasingProductId = productId
         defer { purchasingProductId = nil }
+        if let waiver { Self.storeWaiver(waiver, productId: productId) }
         var options: Set<Product.PurchaseOption> = [.appAccountToken(token)]
         if let coupon {
             do {
@@ -87,6 +123,7 @@ final class StoreService: ObservableObject {
             result = try await product.purchase(options: options)
         } catch {
             if let coupon { Self.release(coupon) }
+            Self.clearWaiver(productId: productId)
             throw error
         }
         switch result {
@@ -96,9 +133,11 @@ final class StoreService: ObservableObject {
             return .pending   // Ask to Buy: the reservation expires on the server if it never completes
         case .userCancelled:
             if let coupon { Self.release(coupon) }
+            Self.clearWaiver(productId: productId)
             return .cancelled
         @unknown default:
             if let coupon { Self.release(coupon) }
+            Self.clearWaiver(productId: productId)
             return .cancelled
         }
     }
@@ -170,6 +209,15 @@ final class StoreService: ObservableObject {
         // completes (or releases) the reservation — settleStoreCouponReservation in coupons.ts.
         if let reservationId { data["reservationId"] = reservationId }
         if let offerId = tx.offerID { data["offerId"] = offerId }
+        // J4: the waiver ticked before this purchase (only for the first purchase, not renewals).
+        let waiver = Self.storedWaiver(productId: tx.productID)
+        // Window: from 10 min before the tick (clock skew) to 7 days after (Ask to Buy approval).
+        if let waiver, tx.purchaseDate >= waiver.at.addingTimeInterval(-600),
+           tx.purchaseDate <= waiver.at.addingTimeInterval(7 * 86_400) {
+            data["withdrawalWaiverAccepted"] = true
+            data["withdrawalWaiverAt"] = Self.isoString(waiver.at)
+            data["withdrawalWaiverLocale"] = waiver.locale
+        }
         let r: [String: Any]
         do {
             r = try await Backend.call(.verifyAppStorePurchase, data)
@@ -178,10 +226,14 @@ final class StoreService: ObservableObject {
             // A transaction the server can never accept is finished, otherwise StoreKit would
             // re-deliver it on every launch. Restore still sees it (currentEntitlements), so it can
             // be granted later from the right account. Transient / setup errors keep it unfinished.
-            if failure.finish { await tx.finish() }
+            if failure.finish {
+                await tx.finish()
+                Self.clearWaiver(productId: tx.productID)
+            }
             throw failure.error
         }
         await tx.finish()
+        if waiver != nil { Self.clearWaiver(productId: tx.productID) }
         // Contract (AJANDEKKOD-KARACSONY §6): { ok, levelId, membershipExpiresAt (ms), couponApplied,
         // alreadyProcessed? } – alreadyProcessed (the same transaction again, e.g. restore or a
         // re-delivery) is a success like the first time. `active` is still accepted from the old draft.

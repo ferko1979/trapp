@@ -2,14 +2,18 @@ import SwiftUI
 import MapKit
 
 /// The game map (Android GameActivity UI on MapKit): own position, traps (green = mine,
-/// red = others, faded = my disarmed ones), home-base safe zone, danger rings of nearby traps,
+/// red = others, faded = my disarmed ones), home-base safe zones (all of them; paused = dashed purple),
+/// danger rings of nearby traps,
 /// trap placement by tapping the map, and the disarm / trapped / reward overlays.
 struct GameMapView: View {
     @EnvironmentObject private var game: GameViewModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var showBag = false
-    @State private var homeBaseDialog = false
+    @State private var showHomeBases = false
+    @State private var showSafety = false
+    /// E1: the safety notice is shown once on the first map visit (then from the shield button).
+    @AppStorage("safety_notice_seen_v1") private var safetySeen = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -23,6 +27,8 @@ struct GameMapView: View {
             }
             .padding(12)
             if let p = game.placement { PlacementProgressView(progress: p) { game.cancelPlacement() } }
+            // 12-21: trap scene picture (placement done / "your trap was disarmed"), only with a picture.
+            if let e = game.sceneEvent { TrapSceneOverlay(event: e) { game.sceneEvent = nil } }
             // In-game promo box (PromoManager): slides in at the top, waits while a minigame,
             // placement or overlay is up.
             PromoBoxHost()
@@ -37,17 +43,12 @@ struct GameMapView: View {
             RatingPrompt.shared.maybeAsk()
         }) { VictorySheet(event: $0) }
         .sheet(item: $game.reward) { RewardSheet(reward: $0) }
-        .alert(T("dialog_home_base_title"), isPresented: $homeBaseDialog) {
-            Button(T("action_home_base_set")) {
-                if let c = game.location.location?.coordinate { Task { await game.setHomeBase(c) } }
-            }
-            if game.homeBase != nil {
-                Button(T("action_remove"), role: .destructive) { Task { await game.removeHomeBase() } }
-            }
-            Button(T("action_cancel"), role: .cancel) {}
-        } message: {
-            Text(T(game.homeBase == nil ? "dialog_home_base_set_new" : "dialog_home_base_move"))
+        .sheet(isPresented: $showSafety) { SafetyNoticeView(buttonTitle: T("action_close")) { showSafety = false } }
+        // E1 + M8: first-run safety notice, then the location rationale before the system prompt.
+        .sheet(isPresented: Binding(get: { !safetySeen || game.location.needsRationale }, set: { _ in })) {
+            FirstRunSafetySheet(location: game.location, safetySeen: $safetySeen)
         }
+        .sheet(isPresented: $showHomeBases) { HomeBasesSheet().environmentObject(game) }
         .alert(T("app_name"), isPresented: Binding(get: { game.placementError != nil }, set: { if !$0 { game.placementError = nil } })) {
             Button(T("action_close"), role: .cancel) {}
         } message: { Text(game.placementError ?? "") }
@@ -58,9 +59,12 @@ struct GameMapView: View {
         MapReader { proxy in
             Map(position: $camera) {
                 UserAnnotation()
-                if let hb = game.homeBase {
-                    MapCircle(center: hb.coordinate, radius: hb.radiusMeters)
-                        .foregroundStyle(Radar.safe.opacity(0.15)).stroke(Radar.safe, lineWidth: 2)
+                // 12-07: every safe place; the ones above the plan's count are paused (dashed purple, faint).
+                ForEach(game.homeBaseZones) { z in
+                    MapCircle(center: z.base.coordinate, radius: game.bag.safeRadius)
+                        .foregroundStyle(z.active ? Radar.safe.opacity(0.15) : Color.purple.opacity(0.04))
+                        .stroke(z.active ? Radar.safe : Color.purple.opacity(0.7),
+                                style: StrokeStyle(lineWidth: 2, dash: z.active ? [] : [6, 6]))
                 }
                 ForEach(game.disarm.nearby) { t in
                     MapCircle(center: .init(latitude: t.lat, longitude: t.lng), radius: CLLocationDistance(t.radiusMeters))
@@ -107,13 +111,16 @@ struct GameMapView: View {
             }
         } else if game.placement == nil {
             HStack(spacing: 10) {
-                Button { homeBaseDialog = true } label: { Image(systemName: "house.fill") }
+                Button { showHomeBases = true } label: { Image(systemName: "house.fill") }
                     .buttonStyle(RadarOutlineButtonStyle(color: Radar.safe)).frame(width: 64)
-                    .accessibilityLabel(T("dialog_home_base_title"))
+                    .accessibilityLabel(T("web_home_title"))
                 Button { showBag = true } label: {
                     Label(T("bag_title"), systemImage: "bag.fill")
                 }
                 .buttonStyle(RadarButtonStyle())
+                Button { showSafety = true } label: { Image(systemName: "exclamationmark.shield.fill") }
+                    .buttonStyle(RadarOutlineButtonStyle(color: Radar.gold)).frame(width: 52)
+                    .accessibilityLabel(T("safety_tips_title"))
                 Button { withAnimation { camera = .userLocation(fallback: .automatic) } } label: {
                     Image(systemName: "location.fill")
                 }
@@ -181,6 +188,8 @@ struct BagSheet: View {
                 Section {
                     Text(T("bag_stats_format", Int(game.bag.currentWeight), Int(game.bag.maxWeight)))
                         .foregroundStyle(Radar.textSec)
+                    ActiveDayRow(activity: game.bag.activity,
+                                 anyPaused: game.bag.items.contains { $0.refillPaused })
                     if let e = game.bag.error { Text(e).foregroundStyle(Radar.trapSoft) }
                 }
                 Section(T("bag_section_traps")) {
@@ -203,17 +212,160 @@ struct BagSheet: View {
     }
 }
 
+/// Safe places (home bases, 12-07): list with distance, "Move here", delete with confirmation,
+/// paused marker; "+ New base where you are now" while the plan has room; upsell for free players.
+/// Port of the webapp `HomeBasesModal` (webapp/src/screens/Game.tsx).
+struct HomeBasesSheet: View {
+    @EnvironmentObject private var game: GameViewModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var busy = false
+    @State private var result: GameViewModel.HomeBaseResult?
+    @State private var deleting: HomeBase?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(T("web_home_info", fmtMeters(game.bag.safeRadius), game.bag.safeCount))
+                        .font(.subheadline).foregroundStyle(Radar.textSec)
+                    if let result {
+                        Text(result.text).font(.subheadline).foregroundStyle(result.ok ? Radar.safe : Radar.trapSoft)
+                    }
+                }
+                Section {
+                    ForEach(game.homeBaseZones) { z in row(z) }
+                    if game.canAddHomeBase {
+                        Button {
+                            run { await game.setHomeBase() }
+                        } label: {
+                            Text(T("web_home_add")).font(.headline).foregroundStyle(Radar.accent)
+                        }
+                        .disabled(busy || game.location.location == nil)
+                    }
+                } footer: {
+                    Text(T("web_home_here_hint"))
+                }
+                if game.homeBaseZones.contains(where: { !$0.active }) {
+                    Section {
+                        Label {
+                            Text(T("web_legend_home_paused")).font(.footnote).foregroundStyle(Radar.textSec)
+                        } icon: {
+                            Image(systemName: "circle.dashed").foregroundStyle(Color.purple)
+                        }
+                    }
+                }
+                if game.membership == "free" {
+                    Section {
+                        Text(T("web_home_upsell")).font(.subheadline).foregroundStyle(Radar.text)
+                        NavigationLink { SubscriptionView() } label: {
+                            Label(T("web_home_upsell_btn"), systemImage: "crown.fill").foregroundStyle(Radar.gold)
+                        }
+                    }
+                }
+            }
+            .navigationTitle(T("web_home_title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("action_close")) { dismiss() } } }
+            .refreshable { game.loadBag() }
+            .alert(T("web_home_title"),
+                   isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                   presenting: deleting) { base in
+                Button(T("action_remove"), role: .destructive) {
+                    let placeId = base.id
+                    run { await game.removeHomeBase(placeId: placeId) }
+                }
+                Button(T("action_cancel"), role: .cancel) {}
+            } message: { _ in
+                Text(T("web_home_remove_q"))
+            }
+        }
+        .presentationDetents([.medium, .large])
+        // Fresh radius + active count (they depend on the level).
+        .onAppear { game.loadBag() }
+    }
+
+    private func row(_ z: HomeBaseZone) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("🏠 " + T("web_home_row", z.index + 1)).font(.headline).foregroundStyle(Radar.text)
+                if let d = distance(to: z.base) {
+                    Text(T("web_home_dist", fmtMeters(d))).font(.caption).foregroundStyle(Radar.textSec)
+                }
+                if !z.active {
+                    Text(T("web_home_paused")).font(.caption).foregroundStyle(Radar.gold)
+                }
+            }
+            Spacer(minLength: 4)
+            // Bordered styles keep the two buttons of a List row separately tappable.
+            if z.active {
+                Button(T("web_home_move")) {
+                    let placeId = z.base.id
+                    run { await game.setHomeBase(placeId: placeId) }
+                }
+                .buttonStyle(.bordered).tint(Radar.safe)
+                .disabled(busy || game.location.location == nil)
+            }
+            Button(role: .destructive) { deleting = z.base } label: { Image(systemName: "trash") }
+                .buttonStyle(.bordered).tint(Radar.trap)
+                .disabled(busy)
+                .accessibilityLabel(T("action_remove"))
+        }
+        .opacity(z.active ? 1 : 0.75)
+    }
+
+    private func distance(to base: HomeBase) -> Double? {
+        guard let here = game.location.location else { return nil }
+        return here.distance(from: CLLocation(latitude: base.coordinate.latitude, longitude: base.coordinate.longitude))
+    }
+
+    private func run(_ action: @escaping @MainActor () async -> GameViewModel.HomeBaseResult) {
+        busy = true
+        Task { @MainActor in
+            let r = await action()
+            result = r
+            busy = false
+        }
+    }
+}
+
+/// 12-21 "active day": the bag refills only on days with ≥ 5 minutes of play. Paused → how many
+/// minutes are still needed today; active → a small chip. Nothing when the server sent neither.
+private struct ActiveDayRow: View {
+    let activity: TrapActivity?
+    let anyPaused: Bool
+
+    var body: some View {
+        if let a = activity, a.todayActive {
+            Text(T("ios_activity_active_chip"))
+                .font(.caption.bold())
+                .foregroundStyle(Radar.safe)
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background(Radar.safe.opacity(0.16), in: Capsule())
+                .overlay(Capsule().stroke(Radar.safe.opacity(0.5), lineWidth: 1))
+        } else if activity != nil || anyPaused {
+            Label {
+                Text(T("ios_activity_refill_hint", activity?.minutesLeft ?? 5))
+                    .font(.footnote).foregroundStyle(Radar.gold)
+            } icon: {
+                Image(systemName: "hourglass").foregroundStyle(Radar.gold)
+            }
+        }
+    }
+}
+
 private struct BagRow: View {
     let item: TrapInventoryItem
     var body: some View {
         HStack(spacing: 12) {
-            Text(item.displayEmoji).font(.system(size: 32))
+            TrapIconView(iconUrl: item.iconUrl, emoji: item.displayEmoji, size: 40)
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.name).font(.headline).foregroundStyle(Radar.text)
                 if !item.description.isEmpty {
                     Text(item.description).font(.caption).foregroundStyle(Radar.textSec).lineLimit(2)
                 }
-                if let s = item.secondsUntilNextRefill, s > 0, item.bagCount < item.maxBagSlots {
+                if item.refillPaused, item.bagCount < item.maxBagSlots {
+                    Text("⏸ " + T("ios_bag_refill_paused")).font(.caption2).foregroundStyle(Radar.gold)
+                } else if let s = item.secondsUntilNextRefill, s > 0, item.bagCount < item.maxBagSlots {
                     Text(T("bag_refill_in", Self.format(s))).font(.caption2).foregroundStyle(Radar.gold)
                 }
             }
@@ -264,8 +416,9 @@ private struct DisarmCard: View {
         case .idle: EmptyView()
         case .nearby(let t):
             card {
-                Text(T("notif_danger_title", t.distanceMeters)).font(.headline).foregroundStyle(Radar.trap)
-                Text(T("alert_distance_danger", t.distanceMeters, t.radiusMeters)).font(.footnote).foregroundStyle(Radar.textSec)
+                // M5: distances to another player's trap are shown rounded to 10 m.
+                Text(T("notif_danger_title", roundedTen(t.distanceMeters))).font(.headline).foregroundStyle(Radar.trap)
+                Text(T("alert_distance_danger", roundedTen(t.distanceMeters), t.radiusMeters)).font(.footnote).foregroundStyle(Radar.textSec)
                 Text(T("alert_option_disassemble", t.disarmRadiusMeters, t.disarmLeaveSeconds))
                     .font(.caption).foregroundStyle(Radar.textMuted)
                 HStack {
@@ -301,8 +454,10 @@ private struct DisarmCard: View {
                 Text(T("alert_entered_danger_zone", t.radiusMeters)).font(.footnote).foregroundStyle(Radar.textSec)
                 Button(T("action_close")) { disarm.dismiss() }.buttonStyle(RadarButtonStyle())
             }
-        case .complete(let name, _):
+        case .complete(let name, _, let trapTypeId):
             card {
+                // 12-21: the trap type's "disarmed" picture / clip, nothing extra without one.
+                TrapSceneView(trapTypeId: trapTypeId, scene: .disarmedSelf, size: 160) { EmptyView() }
                 Text(T("alert_disassembled_title")).font(.headline).foregroundStyle(Radar.safe)
                 Text(name).foregroundStyle(Radar.text)
                 Button(T("reward_collect")) { disarm.dismiss() }.buttonStyle(RadarButtonStyle(color: Radar.safe))
@@ -315,6 +470,8 @@ private struct DisarmCard: View {
         }
     }
 
+    private func roundedTen(_ meters: Int) -> Int { max(10, Int((Double(meters) / 10).rounded()) * 10) }
+
     private func card<C: View>(@ViewBuilder _ c: () -> C) -> some View {
         RadarCard { VStack(spacing: 10) { c() }.frame(maxWidth: .infinity) }
             .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -325,21 +482,42 @@ private struct DisarmCard: View {
 private struct TrappedOverlay: View {
     let event: TrappedEvent
     let onClose: () -> Void
+    @State private var report: SafetyTarget?
+    @State private var block: SafetyTarget?
+
+    /// J3: the trap's owner can be reported / blocked from here.
+    private var owner: SafetyTarget? {
+        guard !event.ownerUid.isEmpty else { return nil }
+        return SafetyTarget(uid: event.ownerUid, username: event.ownerUsername,
+                            context: ["trapId": event.trapId, "captureId": event.captureId])
+    }
+
     var body: some View {
         VStack(spacing: 18) {
             Spacer()
-            Text(event.emoji.isEmpty ? "🪤" : event.emoji).font(.system(size: 96))
+            TrapSceneView(trapTypeId: event.trapTypeId, scene: .caughtVictim, size: 240) {
+                Text(event.emoji.isEmpty ? "🪤" : event.emoji).font(.system(size: 96))
+            }
             Text(T("label_trapped_title")).font(.largeTitle.weight(.black)).foregroundStyle(Radar.trap)
             if !event.ownerUsername.isEmpty {
                 Text(T("label_caught_by", event.ownerUsername)).font(.headline).foregroundStyle(Radar.text)
             }
             Text(effectText).font(.subheadline).foregroundStyle(Radar.textSec).multilineTextAlignment(.center)
             Spacer()
+            if let owner {
+                HStack(spacing: 10) {
+                    Button(T("safety_report")) { report = owner }
+                        .buttonStyle(RadarOutlineButtonStyle(color: Radar.textSec))
+                    Button(T("safety_block")) { block = owner }
+                        .buttonStyle(RadarOutlineButtonStyle(color: Radar.trapSoft))
+                }
+            }
             Button(T("action_close"), action: onClose).buttonStyle(RadarButtonStyle(color: Radar.trap, textColor: .white))
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Radar.bg.ignoresSafeArea())
+        .playerSafety(report: $report, block: $block)
     }
 
     private var effectText: String {
@@ -354,14 +532,20 @@ private struct TrappedOverlay: View {
 private struct VictorySheet: View {
     let event: CaptureVictoryEvent
     @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var assets = TrapAssetStore.shared
     var body: some View {
         VStack(spacing: 16) {
-            Text(event.emoji.isEmpty ? "🎯" : event.emoji).font(.system(size: 72))
-            Text(T("capture_caught_user", event.capturedUsername)).font(.title2.bold()).foregroundStyle(Radar.safe)
+            TrapSceneView(trapTypeId: event.trapTypeId, scene: .caughtOwner, size: 170) {
+                Text(event.emoji.isEmpty ? "🎯" : event.emoji).font(.system(size: 72))
+            }
+            // M4 / V3: the name only comes for mutual friends; otherwise a neutral text.
+            Text(event.capturedUsername.isEmpty ? T("safety_capture_neutral") : T("capture_caught_user", event.capturedUsername))
+                .font(.title2.bold()).foregroundStyle(Radar.safe).multilineTextAlignment(.center)
             Button(T("action_close")) { dismiss() }.buttonStyle(RadarButtonStyle())
         }
         .padding(28)
-        .presentationDetents([.medium])
+        // Taller with a scene picture (12-21); the old one-emoji sheet keeps its medium height.
+        .presentationDetents(assets.scene(.caughtOwner, for: event.trapTypeId) == nil ? [.medium] : [.large])
         .radarBackground()
     }
 }
