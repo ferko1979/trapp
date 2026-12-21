@@ -25,6 +25,10 @@ final class DisarmViewModel: ObservableObject {
     var onCollected: ((String) -> Void)?
     private var liveDistance = -1
     private var outOfRange = 0
+    /// Consecutive failed taps without a server answer (disarming takes minutes since 12-21, so one
+    /// network hiccup must not end it).
+    private var networkFailures = 0
+    private static let maxNetworkFailures = 20
 
     private var activeTrapId: String? {
         switch state {
@@ -102,12 +106,12 @@ final class DisarmViewModel: ObservableObject {
 
     // STEP 3: disarm taps
     private func tapDisarm(_ trap: NearbyTrap, sessionId: String) {
-        loop?.cancel()
+        loop?.cancel(); networkFailures = 0
         loop = Task {
             while !Task.isCancelled, case .disarming = state {
                 do {
                     let r = try await Backend.call(.tapTrapDisarm, ["sessionId": sessionId, "incrementSeconds": 1])
-                    outOfRange = 0
+                    outOfRange = 0; networkFailures = 0
                     if r.bool("disarmed") {
                         await collect(r.string("trapId", trap.trapId), trapTypeId: trap.trapTypeId); return
                     }
@@ -122,7 +126,10 @@ final class DisarmViewModel: ObservableObject {
                         state = .disarming(t, sessionId: s, progress: p, required: req, metersToClose: needed,
                                            countdown: max(0, trap.disarmLeaveSeconds - outOfRange))
                     } else if !Self.isCloser(error) {
-                        state = .error(ServerErrorText.of(error, fallback: "disarm_failed")); return
+                        networkFailures += 1
+                        if !FunctionsFailure(error).isTransient || networkFailures >= Self.maxNetworkFailures {
+                            state = .error(ServerErrorText.of(error, fallback: "disarm_failed")); return
+                        }
                     }
                 }
                 try? await Task.sleep(for: .seconds(1))

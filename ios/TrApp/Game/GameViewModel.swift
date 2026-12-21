@@ -1,6 +1,7 @@
 import Foundation
 import CoreLocation
 import Combine
+import UIKit
 import FirebaseAuth
 import FirebaseFirestore
 import FirebaseFunctions
@@ -100,6 +101,21 @@ final class GameViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in Task { @MainActor in self?.onPushEventQueued() } }
             .store(in: &forwards)
+        // 12-21: placing / disarming now takes 5–60 minutes, and iOS suspends the app when the screen
+        // locks, so the screen stays on while one of them runs.
+        Publishers.CombineLatest(
+            $placement.map { p in p.map { !$0.complete } ?? false },
+            disarm.$state.map { s -> Bool in
+                switch s {
+                case .revealing, .disarming: return true
+                default: return false
+                }
+            }
+        )
+        .map { $0 || $1 }
+        .removeDuplicates()
+        .sink { busy in UIApplication.shared.isIdleTimerDisabled = busy }
+        .store(in: &forwards)
     }
 
     private var uid: String? { Auth.auth().currentUser?.uid }
@@ -423,39 +439,64 @@ final class GameViewModel: ObservableObject {
         placementOutOfRadius = 0
         placementServerDone = false
         placementLoop = Task {
-            let start = Date()
+            var start = Date()
             var tick = 0
             while !Task.isCancelled {
                 tick += 1
                 let wait = start.addingTimeInterval(Double(tick)).timeIntervalSinceNow
-                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+                if wait > 0 {
+                    try? await Task.sleep(for: .seconds(wait))
+                } else if wait < -2 {
+                    // The app was suspended (background / locked): go on from now instead of
+                    // sending every missed second at once. Suspended time does not count.
+                    start = Date().addingTimeInterval(-Double(tick))
+                }
                 guard var p = placement, !Task.isCancelled else { break }
                 p.elapsed = min(p.elapsed + 1, p.total); p.outOfRadiusCountdown = -1
                 placement = p
                 // Device-clock timer; the server sync runs alongside and never blocks the countdown.
-                Task {
-                    do {
-                        let r = try await Backend.call(.tapTrapPlacement, ["sessionId": sessionId, "incrementSeconds": 1])
-                        self.placementOutOfRadius = 0
-                        if r.bool("completed") && !self.placementServerDone {
-                            self.placementServerDone = true
-                            placement?.elapsed = placement?.total ?? 0
-                            placement?.complete = true
-                            placementFinished()
-                        }
-                    } catch {
-                        let msg = FunctionsFailure(error).message
-                        guard msg.range(of: "closer", options: .caseInsensitive) != nil else { return }
-                        self.placementOutOfRadius += 1
-                        let remaining = (placement?.leaveSeconds ?? 5) - self.placementOutOfRadius
-                        if remaining <= 0 { cancelPlacement(); placementError = T("error_placement_interrupted") }
-                        else {
-                            placement?.outOfRadiusCountdown = remaining
-                            placement?.metersToClose = Int(msg.split(separator: ":").dropFirst().first ?? "") ?? 0
-                        }
-                    }
-                }
+                Task { await sendPlacementTap(sessionId) }
                 if p.elapsed >= p.total { placement?.waitingForServer = true; break }
+            }
+            // The server counts only the taps that reached it. With 5–60 minute placements some get
+            // lost on the network, so keep tapping until it confirms (Android awaitPlacementConfirmation).
+            while !Task.isCancelled, placement?.sessionId == sessionId, !placementServerDone {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { break }
+                await sendPlacementTap(sessionId)
+            }
+        }
+    }
+
+    /// One second of placement for the server. Answers of an older session are ignored.
+    private func sendPlacementTap(_ sessionId: String) async {
+        do {
+            let r = try await Backend.call(.tapTrapPlacement, ["sessionId": sessionId, "incrementSeconds": 1])
+            guard placement?.sessionId == sessionId else { return }
+            placementOutOfRadius = 0
+            if r.bool("completed") && !placementServerDone {
+                placementServerDone = true
+                placement?.elapsed = placement?.total ?? 0
+                placement?.complete = true
+                placementFinished()
+            }
+        } catch {
+            guard placement?.sessionId == sessionId, !placementServerDone else { return }
+            let f = FunctionsFailure(error)
+            guard f.message.range(of: "closer", options: .caseInsensitive) != nil else {
+                // Network hiccup: the next tap retries. A final refusal (empty bag, daily limit,
+                // unknown session) ends the placement with the server's reason.
+                if f.isTransient || LegalGate.isRequiredError(error) { return }
+                cancelPlacement()
+                placementError = T("error_placement_failed", ServerErrorText.of(error))
+                return
+            }
+            placementOutOfRadius += 1
+            let remaining = (placement?.leaveSeconds ?? 5) - placementOutOfRadius
+            if remaining <= 0 { cancelPlacement(); placementError = T("error_placement_interrupted") }
+            else {
+                placement?.outOfRadiusCountdown = remaining
+                placement?.metersToClose = Int(f.message.split(separator: ":").dropFirst().first ?? "") ?? 0
             }
         }
     }
@@ -596,6 +637,12 @@ final class GameViewModel: ObservableObject {
             }
         }
     }
+}
+
+/// "4:05" (minutes:seconds) for the 5–60 minute placing / disarming timers.
+func clockText(_ seconds: Int) -> String {
+    let s = max(0, seconds)
+    return String(format: "%d:%02d", s / 60, s % 60)
 }
 
 /// "1,5 km" / "500 m" in the app language (webapp `fmtMeters`). Top level = not main-actor isolated.

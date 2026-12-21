@@ -94,6 +94,16 @@ struct FunctionsFailure {
 
     var isFailedPrecondition: Bool { code == .failedPrecondition }
 
+    /// Network / server hiccup that is worth retrying (no answer from the function at all, or a
+    /// temporary code); the other codes are final answers of the server.
+    var isTransient: Bool {
+        guard let code else { return true }
+        switch code {
+        case .unavailable, .deadlineExceeded, .internal, .unknown, .aborted, .cancelled, .resourceExhausted: return true
+        default: return false
+        }
+    }
+
     /// `HttpsError.details` as a map (the SDK hands it over decoded: NSDictionary / NSNumber).
     var detailsMap: [String: Any] { details as? [String: Any] ?? [:] }
     /// Machine-readable refusal reason, e.g. `details = {reason: "safe_place_limit", value: 2}` (12-07).

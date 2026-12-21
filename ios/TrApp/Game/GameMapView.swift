@@ -392,7 +392,7 @@ private struct PlacementProgressView: View {
                     Text(progress.waitingForServer ? T("label_confirming_placement") : T("label_placing_trap"))
                         .font(.headline).foregroundStyle(Radar.text)
                     ProgressView(value: Double(progress.elapsed), total: Double(max(progress.total, 1))).tint(Radar.gold)
-                    Text("\(progress.elapsed) / \(progress.total) s").font(.caption.monospacedDigit()).foregroundStyle(Radar.textSec)
+                    Text("\(clockText(progress.elapsed)) / \(clockText(progress.total))").font(.caption.monospacedDigit()).foregroundStyle(Radar.textSec)
                     if progress.outOfRadiusCountdown >= 0 {
                         Text(T("ios_placement_move_back", progress.outOfRadiusCountdown))
                             .font(.footnote).foregroundStyle(Radar.trapSoft).multilineTextAlignment(.center)
@@ -441,7 +441,8 @@ private struct DisarmCard: View {
             card {
                 Text(T("alert_disassembling_title")).font(.headline).foregroundStyle(Radar.text)
                 ProgressView(value: min(p, req), total: max(req, 1)).tint(Radar.gold)
-                Text(T("label_disassemble_countdown", max(0, Int(req - p)))).font(.footnote).foregroundStyle(Radar.textSec)
+                Text(req >= 60 ? clockText(Int(req - p)) : T("label_disassemble_countdown", max(0, Int(req - p))))
+                    .font(.footnote.monospacedDigit()).foregroundStyle(Radar.textSec)
                 if let countdown {
                     Text(T("alert_disassembly_paused", meters) + " " + T("disarm_n_left", countdown))
                         .font(.footnote).foregroundStyle(Radar.trapSoft)
