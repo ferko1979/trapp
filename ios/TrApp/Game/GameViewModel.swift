@@ -449,7 +449,8 @@ final class GameViewModel: ObservableObject {
                 } else if wait < -2 {
                     // The app was suspended (background / locked): go on from now instead of
                     // sending every missed second at once. Suspended time does not count.
-                    start = Date().addingTimeInterval(-Double(tick))
+                    start = Date().addingTimeInterval(-Double(tick - 1))
+                    try? await Task.sleep(for: .seconds(1))
                 }
                 guard var p = placement, !Task.isCancelled else { break }
                 p.elapsed = min(p.elapsed + 1, p.total); p.outOfRadiusCountdown = -1
