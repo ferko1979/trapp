@@ -11,7 +11,8 @@ final class DisarmViewModel: ObservableObject {
         case disarming(NearbyTrap, sessionId: String, progress: Double, required: Double, metersToClose: Int, countdown: Int?)
         case capturedWhileDisarming(NearbyTrap)
         /// `trapTypeId` selects the `disarmed_self` scene picture (12-21); may be empty.
-        case complete(trapName: String, iconKey: String, trapTypeId: String)
+        /// `decoy`: it was a decoy (PT6), nil = a real trap.
+        case complete(trapName: String, iconKey: String, trapTypeId: String, decoy: DecoyFound?)
         case error(String)
     }
 
@@ -60,6 +61,7 @@ final class DisarmViewModel: ObservableObject {
             while !Task.isCancelled, case .revealing = state {
                 do {
                     let r = try await Backend.call(.revealNearbyTrap, ["trapId": trap.trapId, "incrementSeconds": 1])
+                    DailyQuestsModel.shared.onResponse(r)
                     outOfRange = 0
                     if r.bool("revealed") {
                         await startDisarm(trap, fallbackSeconds: r.double("disarmHoldSeconds") ?? 5)
@@ -111,9 +113,10 @@ final class DisarmViewModel: ObservableObject {
             while !Task.isCancelled, case .disarming = state {
                 do {
                     let r = try await Backend.call(.tapTrapDisarm, ["sessionId": sessionId, "incrementSeconds": 1])
+                    DailyQuestsModel.shared.onResponse(r)
                     outOfRange = 0; networkFailures = 0
                     if r.bool("disarmed") {
-                        await collect(r.string("trapId", trap.trapId), trapTypeId: trap.trapTypeId); return
+                        await collect(r.string("trapId", trap.trapId), trapTypeId: trap.trapTypeId, decoy: DecoyFound(r)); return
                     }
                     if case .disarming(let t, let s, let p, let req, _, _) = state {
                         state = .disarming(t, sessionId: s, progress: p + 1, required: req, metersToClose: 0, countdown: nil)
@@ -138,12 +141,13 @@ final class DisarmViewModel: ObservableObject {
     }
 
     // STEP 4: collect into the bag
-    private func collect(_ trapId: String, trapTypeId: String) async {
+    private func collect(_ trapId: String, trapTypeId: String, decoy: DecoyFound?) async {
         let r = try? await Backend.call(.disarmAndCollectTrap, ["trapId": trapId])
         let serverTypeId = r?.string("trapTypeId") ?? ""
         let typeId = serverTypeId.isEmpty ? trapTypeId : serverTypeId
         state = .complete(trapName: r?.string("trapName", "Trap") ?? "Trap", iconKey: r?.string("iconKey") ?? "",
-                          trapTypeId: typeId)
+                          trapTypeId: typeId, decoy: decoy)
+        OnboardingModel.shared.practiceDisarmDone()
         Task { await TrapAssetStore.shared.ensureCatalog(for: typeId) }   // disarmed_self scene (12-21)
         // Promo triggers after_disarm / disarms_total; shown after the success card is closed.
         if r != nil {

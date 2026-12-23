@@ -89,6 +89,8 @@ struct MainTabView: View {
         .onChange(of: links.newsId) { _, id in if id != nil { tab = 1 } }
         // trap_nearby push → map.
         .onChange(of: links.mapRequest) { _, _ in tab = 0 }
+        // season_result push → ranking (PT7).
+        .onChange(of: links.rankingRequest) { _, on in if on { tab = 2; links.rankingRequest = false } }
         // Push / promo CTA, trapp://subscription?code=…, https://playtrapp.com/?code=…
         .sheet(item: $links.subscription) { link in
             NavigationStack {
@@ -105,6 +107,7 @@ struct MainTabView: View {
             badge.start(); game.start()
             PromoManager.shared.start(game: game)
             if links.newsId != nil { tab = 1 }
+            if links.rankingRequest { tab = 2; links.rankingRequest = false }
         }
         .onDisappear { badge.stop(); game.stop(); PromoManager.shared.stop() }
     }

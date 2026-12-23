@@ -55,6 +55,8 @@ struct TrapInventoryItem: Identifiable, Equatable {
     let iconUrl: URL?
     /// The refill waits because today is not an active day yet (< 5 minutes of play) — 12-21.
     let refillPaused: Bool
+    /// PT6: chosen for placement as a decoy that looks like this trap.
+    private(set) var decoy = false
 
     init(_ m: [String: Any]) {
         trapTypeId = m.string("trapTypeId")
@@ -80,6 +82,8 @@ struct TrapInventoryItem: Identifiable, Equatable {
     }
 
     var displayEmoji: String { emoji.isEmpty ? "🪤" : emoji }
+
+    func asDecoy() -> TrapInventoryItem { var copy = self; copy.decoy = true; return copy }
 }
 
 /// "Active day" of getMyTrapInventory (12-21): the bag refills only on days with at least
@@ -115,6 +119,8 @@ struct BagState: Equatable {
     var error: String?
     var lastSync: Date?
     var activity: TrapActivity? = nil
+    /// PT6: nil while the server has decoys switched off.
+    var decoy: DecoyBag? = nil
 }
 
 /// The player walked into a trap (updatePlayerLocation.captured or a "trap_captured_you" push).
@@ -132,6 +138,9 @@ struct TrappedEvent: Identifiable, Equatable {
     /// For reportUser.context (J3); empty when the server / push did not send them.
     let trapId: String
     let captureId: String
+    /// PT5: until when the player may strike back (nil = no revenge).
+    let revengeExpiresAt: Date?
+    let revengeGentle: Bool
 
     init(_ m: [String: Any]) {
         trapTypeId = m.string("trapTypeId"); iconKey = m.string("iconKey"); emoji = m.string("emoji")
@@ -140,6 +149,9 @@ struct TrappedEvent: Identifiable, Equatable {
         effectKind = m.string("effectKind", "warning"); effectValue = m.double("effectValue") ?? 0
         ownerUid = m.string("ownerUid"); ownerUsername = m.string("ownerUsername")
         trapId = m.string("trapId"); captureId = m.string("captureId")
+        // Answer of updatePlayerLocation; PushService queues the push in the same shape.
+        let revenge = m.map("revenge")
+        revengeExpiresAt = revenge?.date("expiresAtMs"); revengeGentle = revenge?.bool("gentle") ?? false
     }
 }
 
@@ -149,8 +161,12 @@ struct CaptureVictoryEvent: Identifiable, Equatable {
     let emoji: String
     let capturedUsername: String
     let trapTypeId: String
+    /// PT5: this capture was a revenge (points × this); 0 = no.
+    let revengeMultiplier: Int
+    let revengeGentle: Bool
     init(_ m: [String: Any]) {
         emoji = m.string("emoji"); capturedUsername = m.string("capturedUsername"); trapTypeId = m.string("trapTypeId")
+        revengeMultiplier = m.int("revengeMultiplier") ?? 0; revengeGentle = m.bool("revengeGentle")
     }
 }
 
@@ -162,8 +178,12 @@ struct MapTrap: Identifiable, Equatable {
     let trapTypeId: String
     let status: String
     let isMine: Bool
+    /// PT6: the server says it only about my own decoys.
+    var decoy = false
 
-    static func == (a: MapTrap, b: MapTrap) -> Bool { a.id == b.id && a.status == b.status && a.isMine == b.isMine }
+    static func == (a: MapTrap, b: MapTrap) -> Bool {
+        a.id == b.id && a.status == b.status && a.isMine == b.isMine && a.decoy == b.decoy
+    }
 }
 
 /// One safe place (home base) from `users/{uid}.homeBases` (12-07). The first

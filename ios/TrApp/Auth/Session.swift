@@ -141,6 +141,12 @@ final class Session: ObservableObject {
               let s = data.map("settings") else { return }
         // Store rating prompt switch (AJANDEKKOD-KARACSONY §4); missing → off.
         RatingPrompt.shared.configure(s.map("ratingPrompt") ?? data.map("ratingPrompt"))
+        // Guided start + placing with a locked screen (2026-12-22); missing → both off.
+        OnboardingModel.shared.configure(s)
+        // Daily quests (PT4, 2026-12-22); missing → off.
+        DailyQuestsModel.shared.configure(s)
+        // Revenge (PT5, 2026-12-22); missing → off.
+        RevengesModel.shared.configure(s)
         // Referral switch (§4 "Barát-meghívó"); missing → ask getMyReferral (it carries `enabled` too).
         ReferralModel.serverEnabled = s["referralEnabled"] as? Bool
         // Fields proposed in ios/backend-draft/README.md; absent → no prompt (fail open).

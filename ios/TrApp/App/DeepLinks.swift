@@ -25,6 +25,8 @@ final class DeepLinks: ObservableObject {
     @Published var subscription: SubscriptionLink?
     /// Incremented when the map should come to the front (trap_nearby tap).
     @Published private(set) var mapRequest = 0
+    /// True until MainTabView has opened the ranking (season_result tap, also on a cold start).
+    @Published var rankingRequest = false
 
     // CTA types (backend newsBroadcasts.ts / promos.ts).
     nonisolated static let ctaNone = "none"
@@ -33,6 +35,8 @@ final class DeepLinks: ObservableObject {
     nonisolated static let ctaURL = "url"
 
     func openMap() { mapRequest &+= 1 }
+    /// PT7: season_result push → Ranking tab.
+    func openRanking() { rankingRequest = true }
 
     func openSubscription(packageId: String?, code: String?) {
         subscription = SubscriptionLink(packageId: Self.clean(packageId), code: Self.cleanCode(code))

@@ -7,11 +7,16 @@ import MapKit
 /// trap placement by tapping the map, and the disarm / trapped / reward overlays.
 struct GameMapView: View {
     @EnvironmentObject private var game: GameViewModel
+    @ObservedObject private var intro = OnboardingModel.shared
+    @ObservedObject private var quests = DailyQuestsModel.shared
+    @ObservedObject private var revenges = RevengesModel.shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var showBag = false
     @State private var showHomeBases = false
     @State private var showSafety = false
+    @State private var showQuests = false
+    @State private var showRevenges = false
     /// E1: the safety notice is shown once on the first map visit (then from the shield button).
     @AppStorage("safety_notice_seen_v1") private var safetySeen = false
 
@@ -20,9 +25,13 @@ struct GameMapView: View {
             map
             VStack(spacing: 8) {
                 HudBar(game: game, location: game.location)
+                QuestChip { showQuests = true }
+                RevengeChip { showRevenges = true }
                 if game.location.isDenied { LocationDeniedBanner() }
                 Spacer()
                 DisarmCard(disarm: game.disarm)
+                // PT2: hidden while a countdown or the disarm card needs the space.
+                if game.placement == nil, game.disarm.state == .idle { IntroBubble() }
                 bottomBar
             }
             .padding(12)
@@ -35,6 +44,8 @@ struct GameMapView: View {
         }
         .onAppear { PromoManager.shared.setMapVisible(true); game.setMapVisible(true) }
         .onDisappear { PromoManager.shared.setMapVisible(false); game.setMapVisible(false) }
+        .sheet(isPresented: $showQuests) { DailyQuestsSheet() }
+        .sheet(isPresented: $showRevenges) { RevengeSheet() }
         .sheet(isPresented: $showBag) { BagSheet().environmentObject(game) }
         .fullScreenCover(item: $game.trapped) { TrappedOverlay(event: $0) { game.trapped = nil } }
         .sheet(item: $game.victory, onDismiss: {
@@ -52,7 +63,13 @@ struct GameMapView: View {
         .alert(T("app_name"), isPresented: Binding(get: { game.placementError != nil }, set: { if !$0 { game.placementError = nil } })) {
             Button(T("action_close"), role: .cancel) {}
         } message: { Text(game.placementError ?? "") }
-        .onChange(of: scenePhase) { _, phase in game.setForeground(phase == .active) }
+        .onChange(of: scenePhase) { _, phase in
+            game.setForeground(phase == .active)
+            if phase == .active { Task { await quests.loadIfNeeded() }; Task { await revenges.refresh() } }
+        }
+        .task(id: intro.enabled) { await intro.load() }
+        .task(id: quests.enabled) { await quests.loadIfNeeded() }
+        .task(id: revenges.enabled) { await revenges.refresh() }
     }
 
     private var map: some View {
@@ -71,14 +88,14 @@ struct GameMapView: View {
                         .foregroundStyle(Radar.trap.opacity(0.18)).stroke(Radar.trap, lineWidth: 1.5)
                 }
                 ForEach(game.activeTraps) { t in
-                    Annotation(t.isMine ? T("label_your_trap") : T("label_active_trap"), coordinate: t.coordinate) {
-                        TrapPin(color: t.isMine ? Radar.safe : Radar.trap)
+                    Annotation(t.decoy ? T("decoy_name") : t.isMine ? T("label_your_trap") : T("label_active_trap"), coordinate: t.coordinate) {
+                        TrapPin(color: t.decoy ? Radar.gold : t.isMine ? Radar.safe : Radar.trap, emoji: t.decoy ? Decoys.emoji : "")
                     }
                     .annotationTitles(.hidden)
                 }
                 ForEach(game.myGhostTraps) { t in
-                    Annotation(T("label_my_disassembled_trap"), coordinate: t.coordinate) {
-                        TrapPin(color: .purple).opacity(0.5)
+                    Annotation(T(t.decoy ? "decoy_name" : "label_my_disassembled_trap"), coordinate: t.coordinate) {
+                        TrapPin(color: .purple, emoji: t.decoy ? Decoys.emoji : "").opacity(0.5)
                     }
                     .annotationTitles(.hidden)
                 }
@@ -100,7 +117,9 @@ struct GameMapView: View {
         if game.placementPhase == .choosing, let trap = game.selectedTrap {
             RadarCard {
                 VStack(spacing: 10) {
-                    Text("\(trap.displayEmoji)  \(trap.name)").font(.headline).foregroundStyle(Radar.text)
+                    Text(trap.decoy ? Decoys.emoji + "  " + T("decoy_as", trap.name) : "\(trap.displayEmoji)  \(trap.name)")
+                        .font(.headline).foregroundStyle(Radar.text)
+                    if trap.decoy { Text(T("decoy_only_you")).font(.footnote).foregroundStyle(Radar.gold) }
                     Text(T("error_choose_location")).font(.footnote).foregroundStyle(Radar.textSec)
                         .multilineTextAlignment(.center)
                     HStack {
@@ -133,10 +152,13 @@ struct GameMapView: View {
 
 private struct TrapPin: View {
     let color: Color
+    /// PT6: 🎭 on my own decoys.
+    var emoji = ""
     var body: some View {
         ZStack {
             Circle().fill(color.opacity(0.25)).frame(width: 30, height: 30)
-            Circle().fill(color).frame(width: 14, height: 14).overlay(Circle().stroke(.white, lineWidth: 2))
+            if !emoji.isEmpty { Text(emoji).font(.system(size: 18)) }
+            else { Circle().fill(color).frame(width: 14, height: 14).overlay(Circle().stroke(.white, lineWidth: 2)) }
         }
     }
 }
@@ -201,6 +223,9 @@ struct BagSheet: View {
                         } label: { BagRow(item: item) }
                         .disabled(item.bagCount <= 0)
                     }
+                }
+                if let decoy = game.bag.decoy {
+                    DecoySection(decoy: decoy, traps: game.bag.items) { game.choose($0); dismiss() }
                 }
                 Section { Text(T("bag_hint_select")).font(.footnote).foregroundStyle(Radar.textMuted) }
             }
@@ -353,7 +378,7 @@ private struct ActiveDayRow: View {
     }
 }
 
-private struct BagRow: View {
+struct BagRow: View {
     let item: TrapInventoryItem
     var body: some View {
         HStack(spacing: 12) {
@@ -398,6 +423,7 @@ private struct PlacementProgressView: View {
                             .font(.footnote).foregroundStyle(Radar.trapSoft).multilineTextAlignment(.center)
                     }
                     if !progress.complete {
+                        HoldLockHint()
                         Button(T("action_cancel_placement"), action: onCancel).buttonStyle(RadarOutlineButtonStyle(color: Radar.trap))
                     }
                 }
@@ -447,6 +473,7 @@ private struct DisarmCard: View {
                     Text(T("alert_disassembly_paused", meters) + " " + T("disarm_n_left", countdown))
                         .font(.footnote).foregroundStyle(Radar.trapSoft)
                 }
+                HoldLockHint()
                 Button(T("action_cancel")) { disarm.cancel() }.buttonStyle(RadarOutlineButtonStyle())
             }
         case .capturedWhileDisarming(let t):
@@ -455,7 +482,20 @@ private struct DisarmCard: View {
                 Text(T("alert_entered_danger_zone", t.radiusMeters)).font(.footnote).foregroundStyle(Radar.textSec)
                 Button(T("action_close")) { disarm.dismiss() }.buttonStyle(RadarButtonStyle())
             }
-        case .complete(let name, _, let trapTypeId):
+        case .complete(_, _, _, let decoy?):   // PT6: it was empty
+            card {
+                TrapSceneView(trapTypeId: Decoys.type, scene: .disarmedSelf, size: 160) {
+                    Text(Decoys.emoji).font(.system(size: 88))
+                }
+                Text(T("decoy_empty_title")).font(.headline).foregroundStyle(Radar.gold)
+                Text(T(decoy.own ? "decoy_own_back" : "decoy_empty_body")).foregroundStyle(Radar.text)
+                    .multilineTextAlignment(.center)
+                if decoy.points > 0 {
+                    Text(T("pts_gained_toast", "\(decoy.points)")).font(.headline).foregroundStyle(Radar.gold)
+                }
+                Button(T("action_close")) { disarm.dismiss() }.buttonStyle(RadarButtonStyle(color: Radar.gold, textColor: Radar.onGold))
+            }
+        case .complete(let name, _, let trapTypeId, _):
             card {
                 // 12-21: the trap type's "disarmed" picture / clip, nothing extra without one.
                 TrapSceneView(trapTypeId: trapTypeId, scene: .disarmedSelf, size: 160) { EmptyView() }
@@ -496,7 +536,7 @@ private struct TrappedOverlay: View {
     var body: some View {
         VStack(spacing: 18) {
             Spacer()
-            TrapSceneView(trapTypeId: event.trapTypeId, scene: .caughtVictim, size: 240) {
+            TrapSceneView(trapTypeId: event.trapTypeId, scene: .caughtVictim, size: event.revengeExpiresAt == nil ? 240 : 180) {
                 Text(event.emoji.isEmpty ? "🪤" : event.emoji).font(.system(size: 96))
             }
             Text(T("label_trapped_title")).font(.largeTitle.weight(.black)).foregroundStyle(Radar.trap)
@@ -504,6 +544,7 @@ private struct TrappedOverlay: View {
                 Text(T("label_caught_by", event.ownerUsername)).font(.headline).foregroundStyle(Radar.text)
             }
             Text(effectText).font(.subheadline).foregroundStyle(Radar.textSec).multilineTextAlignment(.center)
+            if let end = event.revengeExpiresAt, end > Date() { RevengeHint(expiresAt: end, gentle: event.revengeGentle) }
             Spacer()
             if let owner {
                 HStack(spacing: 10) {
@@ -542,6 +583,11 @@ private struct VictorySheet: View {
             // M4 / V3: the name only comes for mutual friends; otherwise a neutral text.
             Text(event.capturedUsername.isEmpty ? T("safety_capture_neutral") : T("capture_caught_user", event.capturedUsername))
                 .font(.title2.bold()).foregroundStyle(Radar.safe).multilineTextAlignment(.center)
+            if event.revengeMultiplier > 1 { RevengeBadge(multiplier: event.revengeMultiplier, gentle: event.revengeGentle) }
+            // PT8: only the trap goes on the card, never the caught player or the place.
+            ShareButton(item: ShareItem(kind: .caught, emoji: event.emoji.isEmpty ? "🪤" : event.emoji,
+                                        image: assets.assets(for: event.trapTypeId)?.icon,
+                                        headline: T("share_caught"), message: T("share_msg_catch")))
             Button(T("action_close")) { dismiss() }.buttonStyle(RadarButtonStyle())
         }
         .padding(28)

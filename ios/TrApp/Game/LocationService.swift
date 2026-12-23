@@ -1,8 +1,8 @@
 import Foundation
 import CoreLocation
 
-/// Foreground-only location (When In Use). Background tracking is out of scope for this round
-/// (Android LocationTrackingService has no iOS counterpart yet — see PARITY.md).
+/// Location with the "When In Use" permission. Updates stop in the background, except while a placing /
+/// disarming countdown runs (PT3, `setBackground`) — then iOS shows its blue location indicator.
 @MainActor
 final class LocationService: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published private(set) var location: CLLocation?
@@ -51,6 +51,17 @@ final class LocationService: NSObject, ObservableObject, CLLocationManagerDelega
     }
 
     func stop() { manager.stopUpdatingLocation() }
+
+    /// PT3: keeps the app running with a locked screen. Must be switched on while the app is on the screen
+    /// (that is enough with "When In Use"; "Always" is never requested). iOS may suspend an app that
+    /// filters the updates by distance, so the filter is off meanwhile; GameViewModel has its own 5.5 m one.
+    func setBackground(_ on: Bool) {
+        manager.allowsBackgroundLocationUpdates = on
+        manager.showsBackgroundLocationIndicator = on
+        manager.distanceFilter = on ? kCLDistanceFilterNone : 3
+    }
+
+    var isAuthorized: Bool { authorization == .authorizedWhenInUse || authorization == .authorizedAlways }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus

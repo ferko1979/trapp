@@ -101,21 +101,50 @@ final class GameViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in Task { @MainActor in self?.onPushEventQueued() } }
             .store(in: &forwards)
-        // 12-21: placing / disarming now takes 5–60 minutes, and iOS suspends the app when the screen
-        // locks, so the screen stays on while one of them runs.
-        Publishers.CombineLatest(
-            $placement.map { p in p.map { !$0.complete } ?? false },
-            disarm.$state.map { s -> Bool in
-                switch s {
-                case .revealing, .disarming: return true
-                default: return false
-                }
+        // 12-21: placing / disarming takes 5–60 minutes. Without the PT3 switch iOS suspends the app when
+        // the screen locks, so the screen stays on; with it the countdown goes on in the background.
+        Publishers.CombineLatest3($placement, disarm.$state, OnboardingModel.shared.$backgroundHold)
+            .map { (hold: Self.holdPhase($0, $1), background: $2) }
+            .removeDuplicates { $0 == $1 }
+            .sink { [weak self] now in self?.holdChanged(now.hold, background: now.background) }
+            .store(in: &forwards)
+    }
+
+    // MARK: Placing / disarming with a locked screen (PT3, 2026-12-22)
+
+    private enum HoldPhase { case none, placing, placed, disarming, disarmed }
+    private var hold = HoldPhase.none
+    /// The location keeps the app running in the background for the current countdown.
+    @Published private(set) var holdInBackground = false
+
+    private static func holdPhase(_ p: PlacementProgress?, _ s: DisarmViewModel.State) -> HoldPhase {
+        if let p, !p.complete { return .placing }
+        switch s {
+        case .revealing, .disarming: return .disarming
+        case .complete where p == nil: return .disarmed
+        default: return p == nil ? .none : .placed
+        }
+    }
+
+    private func holdChanged(_ next: HoldPhase, background: Bool) {
+        let before = hold
+        hold = next
+        let running = next == .placing || next == .disarming
+        // Switched on only while the app is on the screen: that is what "When In Use" allows.
+        if running, background, !holdInBackground, inForeground, location.isAuthorized {
+            holdInBackground = true
+            location.setBackground(true)
+        } else if !running || !background, holdInBackground {
+            holdInBackground = false
+            location.setBackground(false)
+            if !inForeground { location.stop() }
+            if !running, UIApplication.shared.applicationState == .background {
+                let done = before == .placing ? next == .placed : next == .disarmed
+                PushService.shared.notifyHoldEnd(
+                    titleKey: !done ? "hold_ended" : before == .placing ? "hold_done_place" : "hold_done_disarm")
             }
-        )
-        .map { $0 || $1 }
-        .removeDuplicates()
-        .sink { busy in UIApplication.shared.isIdleTimerDisabled = busy }
-        .store(in: &forwards)
+        }
+        UIApplication.shared.isIdleTimerDisabled = running && !holdInBackground
     }
 
     private var uid: String? { Auth.auth().currentUser?.uid }
@@ -147,6 +176,7 @@ final class GameViewModel: ObservableObject {
         listeners.forEach { $0.remove() }; listeners = []
         nearbyPoll?.cancel(); nearbyPoll = nil
         nearbyCenter = nil
+        if holdInBackground { holdInBackground = false; location.setBackground(false) }
         location.stop()
         heartbeat?.cancel(); ticker?.cancel()
         Backend.fire(.trackUserPresence, ["status": "offline"])
@@ -159,8 +189,13 @@ final class GameViewModel: ObservableObject {
         updateNearbyPolling()
         if active {
             location.start(); startHeartbeat(); consumePushEvents()
+            PushService.shared.clearHoldEnd()
+            holdChanged(hold, background: OnboardingModel.shared.backgroundHold)
         } else {
-            location.stop(); heartbeat?.cancel()
+            // PT3: a running countdown needs the location (and the running app) with a locked screen too;
+            // holdChanged() stops it at the end.
+            if !holdInBackground { location.stop() }
+            heartbeat?.cancel()
             Backend.fire(.trackUserPresence, ["status": "offline"])
         }
     }
@@ -202,7 +237,7 @@ final class GameViewModel: ObservableObject {
             let d = doc.data()
             guard d.str("status") == "active", let lat = d.double("lat"), let lng = d.double("lng") else { return nil }
             return MapTrap(id: doc.documentID, coordinate: .init(latitude: lat, longitude: lng), ownerUid: me,
-                           trapTypeId: d.string("trapTypeId"), status: "active", isMine: true)
+                           trapTypeId: d.string("trapTypeId"), status: "active", isMine: true, decoy: d.bool("decoy"))
         }
         let mineIds = Set(mineActive.map(\.id))
         let myAll = Set(myDocs.map(\.documentID))
@@ -214,7 +249,7 @@ final class GameViewModel: ObservableObject {
             guard !activeIds.contains(doc.documentID), let lat = d.double("lat"), let lng = d.double("lng"),
                   let status = d.str("status"), status != "active" else { return nil }
             return MapTrap(id: doc.documentID, coordinate: .init(latitude: lat, longitude: lng), ownerUid: me,
-                           trapTypeId: d.string("trapTypeId"), status: status, isMine: true)
+                           trapTypeId: d.string("trapTypeId"), status: status, isMine: true, decoy: d.bool("decoy"))
         }
     }
 
@@ -251,7 +286,7 @@ final class GameViewModel: ObservableObject {
                 guard let id = t.str("id"), let lat = t.double("lat"), let lng = t.double("lng") else { return nil }
                 let mine = t.bool("isMine")   // the owner's uid is never sent
                 return MapTrap(id: id, coordinate: .init(latitude: lat, longitude: lng), ownerUid: mine ? me : nil,
-                               trapTypeId: t.string("trapTypeId"), status: "active", isMine: mine)
+                               trapTypeId: t.string("trapTypeId"), status: "active", isMine: mine, decoy: t.bool("decoy"))
             }
             nearbyCenter = loc
             rebuildTraps()
@@ -298,6 +333,7 @@ final class GameViewModel: ObservableObject {
             do {
                 let data = try await Backend.call(.updatePlayerLocation, body)
                 failures = 0; throttledUntil = nil; lastSent = loc
+                DailyQuestsModel.shared.onResponse(data)
                 if data.bool("captured") {
                     showTrapped(TrappedEvent(data))
                     UserDefaults.standard.removeObject(forKey: PushService.pendingTrappedKey)
@@ -369,6 +405,7 @@ final class GameViewModel: ObservableObject {
         for i in bag.items.indices {
             if let s = bag.items[i].secondsUntilNextRefill, s > 0 { bag.items[i].secondsUntilNextRefill = s - 1 }
         }
+        if let s = bag.decoy?.item.secondsUntilNextRefill, s > 0 { bag.decoy?.item.secondsUntilNextRefill = s - 1 }
     }
 
     // MARK: Bag
@@ -381,9 +418,10 @@ final class GameViewModel: ObservableObject {
         bag.loading = true; bag.error = nil
         bagTask = Task {
             do {
-                let d = try await Backend.call(.getMyTrapInventory, ["lang": lang])
+                let d = try await Backend.call(.getMyTrapInventory, ["lang": lang, "decoy": true])
                 let rows = d.list("items")
                 TrapAssetStore.shared.ingest(rows)
+                if let d = d.map("decoy") { TrapAssetStore.shared.ingest([d]) }
                 bag = BagState(items: rows.map(TrapInventoryItem.init),
                                currentWeight: d.double("currentBagWeight") ?? 0,
                                maxWeight: d.double("bagWeightCapacity") ?? 100,
@@ -391,7 +429,8 @@ final class GameViewModel: ObservableObject {
                                safeRadius: d.double("safePlaceRadiusMeters") ?? 500,
                                safeCount: d.int("safePlaceCount") ?? 1,
                                loading: false, error: nil, lastSync: Date(),
-                               activity: TrapActivity(d.map("activity")))
+                               activity: TrapActivity(d.map("activity")),
+                               decoy: DecoyBag(d.map("decoy")))
             } catch {
                 bag.loading = false; bag.error = ServerErrorText.of(error)
             }
@@ -416,7 +455,9 @@ final class GameViewModel: ObservableObject {
             placementError = T("error_choose_location"); return
         }
         do {
-            let r = try await Backend.call(.startTrapPlacement, ["trapTypeId": trap.trapTypeId, "lat": target.latitude, "lng": target.longitude])
+            var body: [String: Any] = ["trapTypeId": trap.trapTypeId, "lat": target.latitude, "lng": target.longitude]
+            if trap.decoy { body["decoy"] = true }
+            let r = try await Backend.call(.startTrapPlacement, body)
             guard let sessionId = r.str("sessionId") else { throw NSError(domain: "TrApp", code: 0) }
             startPlacementProgress(sessionId: sessionId, total: r.int("requiredHoldSeconds") ?? 10,
                                    leave: r.int("placementLeaveSeconds") ?? 5)
@@ -425,9 +466,12 @@ final class GameViewModel: ObservableObject {
             let f = FunctionsFailure(error)
             if f.reason == "safe_place_own_base" {
                 placementError = T("web_home_err_own_base", fmtMeters(f.reasonValue ?? bag.safeRadius))
+            } else if f.reason == "decoy_not_allowed" {
+                placementError = T("decoy_not_allowed")
             } else {
                 placementError = T("error_placement_failed", ServerErrorText.of(error))
             }
+            if trap.decoy { loadBag() }   // the disguises may have changed
             placementPhase = .idle
         }
     }
@@ -473,6 +517,7 @@ final class GameViewModel: ObservableObject {
     private func sendPlacementTap(_ sessionId: String) async {
         do {
             let r = try await Backend.call(.tapTrapPlacement, ["sessionId": sessionId, "incrementSeconds": 1])
+            DailyQuestsModel.shared.onResponse(r)
             guard placement?.sessionId == sessionId else { return }
             placementOutOfRadius = 0
             if r.bool("completed") && !placementServerDone {
@@ -503,11 +548,14 @@ final class GameViewModel: ObservableObject {
     }
 
     private func placementFinished() {
+        OnboardingModel.shared.practicePlacementDone()
         let placed = selectedTrap
         placementLoop?.cancel(); placementLoop = nil
         placementPhase = .idle; selectedTrap = nil; placementTarget = nil
         // 12-21: the trap type's "placed" picture / clip when it has one, otherwise the old toast.
-        if let placed, TrapAssetStore.shared.scene(.placedOwner, for: placed.trapTypeId) != nil, sceneEvent == nil {
+        if placed?.decoy == true {
+            Toaster.shared.show(Decoys.emoji + " " + T("decoy_name") + " ✓")
+        } else if let placed, TrapAssetStore.shared.scene(.placedOwner, for: placed.trapTypeId) != nil, sceneEvent == nil {
             sceneEvent = TrapSceneEvent(scene: .placedOwner, trapTypeId: placed.trapTypeId,
                                         title: T("msg_trap_placed"), subtitle: placed.name)
         } else {
@@ -587,6 +635,7 @@ final class GameViewModel: ObservableObject {
 
     /// Android GameActivity: the first event wins and plays its sound (or the effect's default).
     func showTrapped(_ e: TrappedEvent) {
+        if e.revengeExpiresAt != nil { Task { await RevengesModel.shared.refresh() } }
         guard trapped == nil else { return }
         trapped = e
         Task { await TrapAssetStore.shared.ensureCatalog(for: e.trapTypeId) }   // caught_victim scene (12-21)
@@ -615,6 +664,14 @@ final class GameViewModel: ObservableObject {
     /// scene. iOS had no in-app screen for this push, so without a picture nothing is shown (as before).
     private func consumeDisarmedEvent() {
         guard let e = PushService.takePending(PushService.pendingDisarmedKey) else { return }
+        if e.bool("decoy") {   // PT6: my decoy worked
+            guard sceneEvent == nil else { return }
+            let points = e.int("points") ?? 0
+            sceneEvent = TrapSceneEvent(scene: .disarmedOwner, trapTypeId: Decoys.type, title: T("decoy_worked_title"),
+                                        subtitle: T("decoy_worked_body") + (points > 0 ? " +\(points) ⭐" : ""),
+                                        fallbackEmoji: Decoys.emoji)
+            return
+        }
         let typeId = e.string("trapTypeId")
         guard !typeId.isEmpty else { return }
         Task {

@@ -90,7 +90,7 @@ final class TrapAssetStore: ObservableObject {
     /// Loads the whole catalog once when `trapTypeId` is unknown (e.g. another player's trap type).
     /// Errors are silent (old backend, offline): the screens keep their current look; retried after 60 s.
     func ensureCatalog(for trapTypeId: String) async {
-        guard !trapTypeId.isEmpty, byType[trapTypeId] == nil, !catalogLoaded else { return }
+        guard !trapTypeId.isEmpty, trapTypeId != Decoys.type, byType[trapTypeId] == nil, !catalogLoaded else { return }
         if let failed = catalogFailedAt, Date().timeIntervalSince(failed) < 60 { return }
         if let running = catalogTask { await running.value; return }
         let task = Task { @MainActor in
@@ -196,6 +196,8 @@ struct TrapSceneEvent: Identifiable, Equatable {
     let trapTypeId: String
     let title: String
     var subtitle: String = ""
+    /// PT6: shown when there is no picture.
+    var fallbackEmoji: String = ""
 }
 
 /// Centered scene card over the map (a layer of GameMapView's ZStack, not a sheet, so it never
@@ -209,7 +211,9 @@ struct TrapSceneOverlay: View {
             Color.black.opacity(0.55).ignoresSafeArea()
                 .onTapGesture(perform: onClose)
             VStack(spacing: 16) {
-                TrapSceneView(trapTypeId: event.trapTypeId, scene: event.scene, size: 240) { EmptyView() }
+                TrapSceneView(trapTypeId: event.trapTypeId, scene: event.scene, size: 240) {
+                    if !event.fallbackEmoji.isEmpty { Text(event.fallbackEmoji).font(.system(size: 110)) }
+                }
                 Text(event.title).font(.title2.bold()).foregroundStyle(Radar.safe).multilineTextAlignment(.center)
                 if !event.subtitle.isEmpty {
                     Text(event.subtitle).font(.headline).foregroundStyle(Radar.text).multilineTextAlignment(.center)

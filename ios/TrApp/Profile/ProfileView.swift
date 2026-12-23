@@ -53,6 +53,8 @@ struct ProfileView: View {
     @State private var askLogout = false
     @State private var soundOn = SoundPlayer.shared.isEnabled
     @StateObject private var referral = ReferralModel()
+    @State private var seasonBadges: [Season.Badge] = []
+    @ObservedObject private var share = ShareModel.shared
 
     private var uid: String { Auth.auth().currentUser?.uid ?? "" }
     private var email: String { Auth.auth().currentUser?.email ?? "" }
@@ -63,6 +65,7 @@ struct ProfileView: View {
                 hero
                 identity
                 stats
+                SeasonBadgesSection(badges: seasonBadges)
                 account
                 Section {
                     NavigationLink { SubscriptionView() } label: {
@@ -76,6 +79,13 @@ struct ProfileView: View {
                         .onChange(of: soundOn) { _, on in UserDefaults.standard.set(on, forKey: SoundPlayer.enabledKey) }
                 }
                 ReferralSection(model: referral, accountCreated: data.createdAt)
+                // PT8: "come and play" card + link (hidden while sharing is off).
+                if share.info(for: .invite) != nil {
+                    Section {
+                        ShareButton(item: ShareItem(kind: .invite, emoji: "🪤", headline: T("invite_hero_title"),
+                                                    message: T("invite_hero_title")), label: T("invite_title"))
+                    }
+                }
                 Section {
                     pushToggle("news_set_push", "news_set_push_sub", icon: "newspaper.fill", field: "newsPushOptOut",
                                on: !data.newsPushOptOut) { data.newsPushOptOut = !$0 }
@@ -102,6 +112,10 @@ struct ProfileView: View {
                     Button { showSafety = true } label: {
                         Label(T("safety_tips_title"), systemImage: "exclamationmark.shield.fill")
                     }
+                    // PT2: the three intro bubbles again, on the map.
+                    Button { OnboardingModel.shared.replay(); DeepLinks.shared.openMap() } label: {
+                        Label(T("onb_replay"), systemImage: "graduationcap.fill")
+                    }
                 }
                 Section {
                     Button(T("legal_terms_of_use")) { legalDoc = LegalGate.docTerms }
@@ -121,6 +135,8 @@ struct ProfileView: View {
             .overlay { if deleting { deletingOverlay } }
             .task { await load() }
             .task { await referral.load() }
+            .task { await share.load() }
+            .task { seasonBadges = await Season.load()?.badges ?? [] }
             .task(id: username) { await checkUsername() }
             .sheet(isPresented: $showLanguage) { LanguagePickerView() }
             .sheet(isPresented: $showSafety) { SafetyNoticeView(buttonTitle: T("action_close")) { showSafety = false } }

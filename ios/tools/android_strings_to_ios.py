@@ -177,7 +177,7 @@ def main() -> int:
         # System prompts (location permission) are read from InfoPlist.strings, not Localizable.
         write_strings(out_dir / "InfoPlist.strings", {
             "CFBundleDisplayName": "TrApp",
-            "NSLocationWhenInUseUsageDescription": merged["ios_location_denied"],
+            "NSLocationWhenInUseUsageDescription": merged["ios_location_denied"] + " " + merged["ios_location_background"],
         })
         total += 1
         print(f"{folder.name:16} -> {lang}.lproj  {len(merged)} strings, {len(merged_pl)} plurals")

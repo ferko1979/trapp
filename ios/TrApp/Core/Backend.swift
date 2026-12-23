@@ -38,6 +38,11 @@ enum Fn: String, CaseIterable {
     case getNearbyTraps, getMyReferral, applyReferralCode
     case setWeeklyDigestOptOut, setNewsletterOptIn
     // VEDELEM-ATNEZES-2026-12-06: age gate (K1/M2), block + report (J3)
+    case getMyOnboarding, saveMyOnboarding   // guided first 5 minutes (2026-12-22, onboarding.ts)
+    case getDailyQuests, swapDailyQuest, claimDailyQuestBonus   // daily quests (2026-12-22, dailyQuests.ts)
+    case getMyRevenges   // revenge (PT5, 2026-12-22, revenge.ts)
+    case getMySeason   // monthly season (PT7, 2026-12-22, seasons.ts)
+    case getShareInfo, recordShare   // sharing (PT8, 2026-12-22, sharing.ts)
     case confirmAge, blockUser, unblockUser, listBlockedUsers, reportUser
 }
 

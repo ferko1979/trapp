@@ -93,9 +93,11 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>TrApp needs your location while the app is open to show the traps around you.</string>
+	<string>TrApp needs your location while the app is open to show the traps around you. If you lock the screen while placing or disarming a trap, it is used until the countdown ends.</string>
 	<key>UIBackgroundModes</key>
 	<array>
+		<!-- PT3: only while the player's own placing / disarming countdown runs (LocationService.setBackground) -->
+		<string>location</string>
 		<string>remote-notification</string>
 	</array>
 	<key>UILaunchScreen</key>

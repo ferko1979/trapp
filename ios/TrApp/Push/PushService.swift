@@ -94,6 +94,24 @@ final class PushService: NSObject, ObservableObject {
         }
     }
 
+    // MARK: Local notification (PT3)
+
+    private static let holdEndId = "hold_end"
+
+    /// The placing / disarming countdown ended while the phone was locked or another app was open.
+    func notifyHoldEnd(titleKey: String) {
+        let content = UNMutableNotificationContent()
+        content.title = T(titleKey)
+        content.body = T("hold_open")
+        content.sound = .default
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: Self.holdEndId, content: content, trigger: nil))
+    }
+
+    func clearHoldEnd() {
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.holdEndId])
+    }
+
     // MARK: Payload handling
 
     nonisolated static func handle(userInfo: [AnyHashable: Any]) {
@@ -104,13 +122,17 @@ final class PushService: NSObject, ObservableObject {
         switch d["type"] ?? "" {
         case "trap_captured_you":
             guard defaults.string(forKey: pendingTrappedKey) == nil else { return }
-            let event: [String: Any] = [
+            var event: [String: Any] = [
                 "trapTypeId": d["trapTypeId"] ?? "", "iconKey": d["iconKey"] ?? "", "soundKey": d["soundKey"] ?? "",
                 "emoji": d["emoji"] ?? "", "imageUrl": d["imageUrl"] ?? "", "effectKind": d["effectKind"] ?? "warning",
                 "effectValue": Double(d["effectValue"] ?? "") ?? 0, "ownerUid": d["ownerUid"] ?? "",
                 "ownerUsername": d["ownerUsername"] ?? "",
                 "trapId": d["trapId"] ?? "", "captureId": d["captureId"] ?? "",
             ]
+            // PT5: same shape as the `revenge` field of updatePlayerLocation.
+            if let end = Int64(d["revengeExpiresAtMs"] ?? "") {
+                event["revenge"] = ["expiresAtMs": end, "gentle": d["revengeGentle"] == "true"] as [String: Any]
+            }
             save(event, key: pendingTrappedKey)
         case "trap_captured":
             guard defaults.string(forKey: pendingVictoryKey) == nil else { return }
@@ -118,11 +140,17 @@ final class PushService: NSObject, ObservableObject {
                 "trapTypeId": d["trapTypeId"] ?? "", "iconKey": d["iconKey"] ?? "", "soundKey": d["soundKey"] ?? "",
                 "emoji": d["emoji"] ?? "", "imageUrl": d["imageUrl"] ?? "", "effectKind": d["effectKind"] ?? "warning",
                 "capturedUsername": d["capturedUsername"] ?? "",
+                // PT5: "Revenge! Double points" badge
+                "revengeMultiplier": Int(d["revengeMultiplier"] ?? "") ?? 0, "revengeGentle": d["revengeGentle"] == "true",
             ]
+            RevengesModel.markSeen(d["revengeId"] ?? "")
             save(event, key: pendingVictoryKey)
         case "trap_disarmed":
             // Latest one wins; GameViewModel shows the scene only when the trap type has a picture.
-            let event: [String: Any] = ["trapTypeId": d["trapTypeId"] ?? "", "trapId": d["trapId"] ?? ""]
+            let event: [String: Any] = [
+                "trapTypeId": d["trapTypeId"] ?? "", "trapId": d["trapId"] ?? "",
+                "decoy": d["decoy"] == "true", "points": Int(d["points"] ?? "") ?? 0,   // PT6: my decoy worked
+            ]
             save(event, key: pendingDisarmedKey)
             NotificationCenter.default.post(name: eventQueuedNotification, object: nil)
         default: break
@@ -195,6 +223,9 @@ extension PushService: UNUserNotificationCenterDelegate {
             case "weekly_digest":
                 // Weekly summary (weeklyDigest.ts: weekKey, newTraps, disarms) → map.
                 links.openMap()
+            case "season_result":
+                // PT7: the month / week is over (seasons.ts) → ranking.
+                links.openRanking()
             default:
                 // Any other push that carries an app link (e.g. a campaign).
                 if let s = str("deepLink") ?? str("link"), let u = URL(string: s) { links.handle(url: u) }

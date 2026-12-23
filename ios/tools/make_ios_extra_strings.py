@@ -1791,6 +1791,11 @@ from trapscene_extra_strings import TRAPSCENE  # noqa: E402
 
 EXTRA.update(TRAPSCENE)
 
+# 12-22 (PT3): location permission text also covers a countdown that goes on with a locked screen.
+from hold_extra_strings import HOLD  # noqa: E402
+
+EXTRA.update(HOLD)
+
 LANGS = ("be bg bs ca cs cy da de el en es et eu fi fr ga gl he hr hu is it lb lt lv mk mt nb nl pl pt "
          "ro ru sk sl sq sr sv tr uk zh-Hans").split()
 
