@@ -182,6 +182,7 @@
 "capture_label_damage" = "HASAR";
 "capture_label_to_owner" = "SAHİBİNE";
 "capture_placed_by" = "KURAN • %1$@";
+"capture_stop_banner" = "Yakalandın – %1$@ sonra yeniden tuzak kurabilirsin";
 "capture_subtitle_caught" = "BİR TUZAĞA YAKALANDIN: %1$@";
 "capture_subtitle_scored" = "%1$@ TUZAĞINA DÜŞTÜ";
 "capture_tag_prank" = "😂 Şaka bölgesi";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Teşekkürler!";
 "don_title" = "Uygulamayı destekle";
 "don_try_again" = "Tekrar dene";
+"dur_d" = "%1$d g";
+"dur_h" = "%1$d sa";
+"dur_m" = "%1$d dk";
+"dur_s" = "%1$d sn";
 "email_change_message_format" = "Mevcut e-postam %1$@. Lütfen yenisiyle değiştirin: \n\n";
 "email_change_subject" = "E-posta adresi değişiklik talebi başlatıldı";
 "error_action_failed" = "Başarısız: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Arkadaşlarını davet et";
 "ref_use_coupon" = "Kuponu kullan";
 "reg_ref_label" = "Arkadaş kodu (isteğe bağlı)";
+"revenge_after_stop" = "Karşılık verme süren, molan bitince başlar.";
 "revenge_double" = "Çift puan";
 "revenge_exclaim" = "İntikam!";
 "revenge_exclaim_gentle" = "Rövanş!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Kahkaha tuzağı — 5 sn sersemletme";
 "trap_effect_penalty" = "⚡ Puan cezası: %1$d puan";
 "trap_effect_slowdown" = "🐌 Yavaşlatma: %%%1$d";
+"trap_effect_stop" = "⏱ Mola: %1$@";
 "trap_effect_timeout" = "⏱ Mola: %1$ds";
 "trap_kind_laughter" = "Kahkaha";
 "trap_kind_penalty" = "Ceza";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Kuran";
 "trap_unknown" = "Bilinmiyor";
 "trapped_count_format" = "Tuzağa düşen: %1$d";
+"trapped_frozen_for" = "%1$@ boyunca dondun!";
+"trapped_no_place" = "Yakalandın! %1$@ daha tuzak kuramazsın.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Dijital içerik hizmetinin derhal başlatılmasını açıkça talep ediyorum ve bu nedenle 14 günlük cayma hakkımı kaybettiğimi kabul ediyorum.";
 "waiver_title" = "Satın almadan önce";

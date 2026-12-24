@@ -182,6 +182,7 @@
 "capture_label_damage" = "DIFROD";
 "capture_label_to_owner" = "I’R PERCHENNOG";
 "capture_placed_by" = "GOSODWYD GAN • %1$@";
+"capture_stop_banner" = "Rwyt ti wedi cael dy ddal – cei osod trapiau eto ymhen %1$@";
 "capture_subtitle_caught" = "CERDDAIST I MEWN I %1$@";
 "capture_subtitle_scored" = "CERDDODD %1$@ I MEWN I DY DRAP";
 "capture_tag_prank" = "😂 Parth pranc";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Diolch!";
 "don_title" = "Cefnogi’r ap";
 "don_try_again" = "Ceisio eto";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d awr";
+"dur_m" = "%1$d mun";
+"dur_s" = "%1$d eil";
 "email_change_message_format" = "Fy e-bost presennol yw %1$@. Newidiwch e i’r un newydd: \n\n";
 "email_change_subject" = "Cais i newid cyfeiriad e-bost wedi’i gychwyn";
 "error_action_failed" = "Methwyd: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Gwahodd ffrindiau";
 "ref_use_coupon" = "Defnyddio'r cwpon";
 "reg_ref_label" = "Cod ffrind (dewisol)";
+"revenge_after_stop" = "Bydd dy amser i daro'n ôl yn dechrau pan ddaw dy seibiant i ben.";
 "revenge_double" = "Pwyntiau dwbl";
 "revenge_exclaim" = "Dial!";
 "revenge_exclaim_gentle" = "Ail gyfle!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Trap chwerthin — 5e syfrdan";
 "trap_effect_penalty" = "⚡ Cosb sgôr: %1$d pwynt";
 "trap_effect_slowdown" = "🐌 Arafu: %1$d%%";
+"trap_effect_stop" = "⏱ Seibiant: %1$@";
 "trap_effect_timeout" = "⏱ Seibiant: %1$ds";
 "trap_kind_laughter" = "Chwerthin";
 "trap_kind_penalty" = "Cosb";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Gosodwyd gan";
 "trap_unknown" = "Anhysbys";
 "trapped_count_format" = "Wedi dy drapio: %1$d";
+"trapped_frozen_for" = "Rwyt ti wedi rhewi am %1$@!";
+"trapped_no_place" = "Rwyt ti wedi cael dy ddal! Alli di ddim gosod trapiau am %1$@ arall.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Rwy'n gofyn yn benodol i'r gwasanaeth cynnwys digidol ddechrau ar unwaith, ac rwy'n cydnabod fy mod, drwy wneud hynny, yn colli fy hawl i ganslo o fewn 14 diwrnod.";
 "waiver_title" = "Cyn i ti brynu";

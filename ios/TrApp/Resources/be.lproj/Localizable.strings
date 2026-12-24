@@ -182,6 +182,7 @@
 "capture_label_damage" = "ШКОДА";
 "capture_label_to_owner" = "УЛАДАЛЬНІКУ";
 "capture_placed_by" = "ПАСТАВІЎ • %1$@";
+"capture_stop_banner" = "Цябе злавілі – зноў ставіць пасткі можна праз %1$@";
 "capture_subtitle_caught" = "ТЫ ТРАПІЎ У %1$@";
 "capture_subtitle_scored" = "%1$@ ТРАПІЎ У ТВАЮ ПАСТКУ";
 "capture_tag_prank" = "😂 Зона жартаў";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Дзякуй!";
 "don_title" = "Падтрымай праграму";
 "don_try_again" = "Паспрабаваць зноў";
+"dur_d" = "%1$d дн";
+"dur_h" = "%1$d гадз";
+"dur_m" = "%1$d хв";
+"dur_s" = "%1$d с";
 "email_change_message_format" = "Мой цяперашні e-mail: %1$@. Калі ласка, змяніце яго на новы: \n\n";
 "email_change_subject" = "Запыт на змену e-mail адпраўлены";
 "error_action_failed" = "Памылка: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Запрасі сяброў";
 "ref_use_coupon" = "Выкарыстаць купон";
 "reg_ref_label" = "Код сябра (неабавязкова)";
+"revenge_after_stop" = "Час на адказ пачнецца, калі скончыцца твая паўза.";
 "revenge_double" = "Падвойныя балы";
 "revenge_exclaim" = "Помста!";
 "revenge_exclaim_gentle" = "Рэванш!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Вясёлая пастка — 5 с аглушэння";
 "trap_effect_penalty" = "⚡ Штраф: %1$d ачк.";
 "trap_effect_slowdown" = "🐌 Запаволенне: %1$d%%";
+"trap_effect_stop" = "⏱ Паўза: %1$@";
 "trap_effect_timeout" = "⏱ Паўза: %1$d с";
 "trap_kind_laughter" = "Смех";
 "trap_kind_penalty" = "Штраф";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Паставіў";
 "trap_unknown" = "Невядома";
 "trapped_count_format" = "Трапіў: %1$d";
+"trapped_frozen_for" = "Цябе замарозілі на %1$@!";
+"trapped_no_place" = "Цябе злавілі! Яшчэ %1$@ ты не можаш ставіць пасткі.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Я выразна прашу неадкладна пачаць прадастаўленне паслугі лічбавага кантэнту і пацвярджаю, што тым самым страчваю права на адмову ад дамовы на працягу 14 дзён.";
 "waiver_title" = "Перад пакупкай";

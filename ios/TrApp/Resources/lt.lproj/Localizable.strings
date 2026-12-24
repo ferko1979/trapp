@@ -182,6 +182,7 @@
 "capture_label_damage" = "ŽALA";
 "capture_label_to_owner" = "SAVININKUI";
 "capture_placed_by" = "PADĖJO • %1$@";
+"capture_stop_banner" = "Tave pagavo – vėl galėsi dėti spąstus po %1$@";
 "capture_subtitle_caught" = "ĮKLIUVAI Į: %1$@";
 "capture_subtitle_scored" = "%1$@ ĮKLIUVO Į TAVO SPĄSTUS";
 "capture_tag_prank" = "😂 Pokštų zona";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Ačiū!";
 "don_title" = "Paremk programėlę";
 "don_try_again" = "Bandyti dar kartą";
+"dur_d" = "%1$d d.";
+"dur_h" = "%1$d val.";
+"dur_m" = "%1$d min.";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Mano dabartinis el. paštas yra %1$@. Prašau pakeisti jį į naują: \n\n";
 "email_change_subject" = "Pateiktas el. pašto adreso keitimo prašymas";
 "error_action_failed" = "Nepavyko: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Pakviesk draugų";
 "ref_use_coupon" = "Naudoti kuponą";
 "reg_ref_label" = "Draugo kodas (neprivaloma)";
+"revenge_after_stop" = "Laikas atsirevanšuoti prasidės, kai baigsis tavo pauzė.";
 "revenge_double" = "Dvigubi taškai";
 "revenge_exclaim" = "Kerštas!";
 "revenge_exclaim_gentle" = "Revanšas!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Juoko spąstai — 5 s apsvaigimas";
 "trap_effect_penalty" = "⚡ Taškų bauda: %1$d tšk.";
 "trap_effect_slowdown" = "🐌 Sulėtinimas: %1$d%%";
+"trap_effect_stop" = "⏱ Pauzė: %1$@";
 "trap_effect_timeout" = "⏱ Pauzė: %1$ds";
 "trap_kind_laughter" = "Juokas";
 "trap_kind_penalty" = "Bauda";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Padėjo";
 "trap_unknown" = "Nežinoma";
 "trapped_count_format" = "Įkliuvo: %1$d";
+"trapped_frozen_for" = "Esi užšaldytas %1$@!";
+"trapped_no_place" = "Tave pagavo! Dar %1$@ negali dėti spąstų.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Aiškiai prašau nedelsiant pradėti teikti skaitmeninio turinio paslaugą ir patvirtinu, kad žinau, jog dėl to prarandu 14 dienų teisę atsisakyti sutarties.";
 "waiver_title" = "Prieš perkant";

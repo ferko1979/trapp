@@ -182,6 +182,7 @@
 "capture_label_damage" = "VAHINKO";
 "capture_label_to_owner" = "OMISTAJALLE";
 "capture_placed_by" = "ASETTANUT • %1$@";
+"capture_stop_banner" = "Jäit kiinni – voit asettaa ansoja taas, kun aikaa on kulunut %1$@";
 "capture_subtitle_caught" = "KÄVELIT ANSAAN: %1$@";
 "capture_subtitle_scored" = "%1$@ KÄVELI ANSAASI";
 "capture_tag_prank" = "😂 Kepposalue";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Kiitos!";
 "don_title" = "Tue sovellusta";
 "don_try_again" = "Yritä uudelleen";
+"dur_d" = "%1$d pv";
+"dur_h" = "%1$d t";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Nykyinen sähköpostini on %1$@. Vaihda se uuteen: \n\n";
 "email_change_subject" = "Sähköpostiosoitteen vaihtopyyntö aloitettu";
 "error_action_failed" = "Epäonnistui: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Kutsu kavereita";
 "ref_use_coupon" = "Käytä kuponki";
 "reg_ref_label" = "Kaverin koodi (valinnainen)";
+"revenge_after_stop" = "Vastaiskun aika alkaa, kun aikalisäsi päättyy.";
 "revenge_double" = "Tuplapisteet";
 "revenge_exclaim" = "Kosto!";
 "revenge_exclaim_gentle" = "Revanssi!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Nauruansa — 5 s tainnutus";
 "trap_effect_penalty" = "⚡ Pisterangaistus: %1$d p";
 "trap_effect_slowdown" = "🐌 Hidastus: %1$d%%";
+"trap_effect_stop" = "⏱ Aikalisä: %1$@";
 "trap_effect_timeout" = "⏱ Aikalisä: %1$ds";
 "trap_kind_laughter" = "Nauru";
 "trap_kind_penalty" = "Rangaistus";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Asettanut";
 "trap_unknown" = "Tuntematon";
 "trapped_count_format" = "Ansoitettu: %1$d";
+"trapped_frozen_for" = "Olet jäässä %1$@!";
+"trapped_no_place" = "Jäit kiinni! Et voi asettaa ansoja vielä %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Pyydän nimenomaisesti, että digitaalisen sisällön palvelun toimittaminen aloitetaan välittömästi, ja ymmärrän menettäväni tämän vuoksi 14 päivän peruuttamisoikeuteni.";
 "waiver_title" = "Ennen ostoa";

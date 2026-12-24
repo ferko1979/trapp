@@ -182,6 +182,7 @@
 "capture_label_damage" = "ŠTETA";
 "capture_label_to_owner" = "VLASNIKU";
 "capture_placed_by" = "POSTAVIO • %1$@";
+"capture_stop_banner" = "Uhvaćen si – zamke možeš ponovno postavljati za %1$@";
 "capture_subtitle_caught" = "UŠAO SI U %1$@";
 "capture_subtitle_scored" = "%1$@ JE UPAO U TVOJU ZAMKU";
 "capture_tag_prank" = "😂 Zona psina";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Hvala!";
 "don_title" = "Podrži aplikaciju";
 "don_try_again" = "Pokušaj ponovno";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Moja trenutna adresa e-pošte je %1$@. Molim promijenite je na novu: \n\n";
 "email_change_subject" = "Pokrenut zahtjev za promjenu adrese e-pošte";
 "error_action_failed" = "Nije uspjelo: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Pozovi prijatelje";
 "ref_use_coupon" = "Iskoristi kupon";
 "reg_ref_label" = "Kod prijatelja (neobavezno)";
+"revenge_after_stop" = "Vrijeme za uzvratni udarac počinje kad ti završi isključenje.";
 "revenge_double" = "Dvostruki bodovi";
 "revenge_exclaim" = "Osveta!";
 "revenge_exclaim_gentle" = "Revanš!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Zamka smijeha — 5 s omamljenosti";
 "trap_effect_penalty" = "⚡ Kazna bodova: %1$d bod.";
 "trap_effect_slowdown" = "🐌 Usporavanje: %1$d%%";
+"trap_effect_stop" = "⏱ Isključenje: %1$@";
 "trap_effect_timeout" = "⏱ Isključenje: %1$d s";
 "trap_kind_laughter" = "Smijeh";
 "trap_kind_penalty" = "Kazna";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Postavio";
 "trap_unknown" = "Nepoznato";
 "trapped_count_format" = "Uhvaćeno u zamku: %1$d";
+"trapped_frozen_for" = "Zamrznut si na %1$@!";
+"trapped_no_place" = "Uhvaćen si! Još %1$@ ne možeš postavljati zamke.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Izričito zahtijevam da se s pružanjem usluge digitalnog sadržaja započne odmah i potvrđujem da time gubim pravo na jednostrani raskid ugovora u roku od 14 dana.";
 "waiver_title" = "Prije kupnje";

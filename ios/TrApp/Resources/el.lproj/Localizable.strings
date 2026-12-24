@@ -182,6 +182,7 @@
 "capture_label_damage" = "ΖΗΜΙΑ";
 "capture_label_to_owner" = "ΣΤΟΝ ΙΔΙΟΚΤΗΤΗ";
 "capture_placed_by" = "ΤΟΠΟΘΕΤΗΣΗ ΑΠΟ • %1$@";
+"capture_stop_banner" = "Σε έπιασαν – θα μπορείς να τοποθετήσεις ξανά παγίδες σε %1$@";
 "capture_subtitle_caught" = "ΠΕΡΠΑΤΗΣΕΣ ΣΕ: %1$@";
 "capture_subtitle_scored" = "Ο/Η %1$@ ΜΠΗΚΕ ΣΤΗΝ ΠΑΓΙΔΑ ΣΟΥ";
 "capture_tag_prank" = "😂 Ζώνη φάρσας";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Ευχαριστούμε!";
 "don_title" = "Στήριξε την εφαρμογή";
 "don_try_again" = "Δοκίμασε ξανά";
+"dur_d" = "%1$d ημ.";
+"dur_h" = "%1$d ώρ.";
+"dur_m" = "%1$d λ.";
+"dur_s" = "%1$d δ.";
 "email_change_message_format" = "Το τρέχον email μου είναι %1$@. Παρακαλώ αλλάξτε το στο νέο: \n\n";
 "email_change_subject" = "Αίτημα αλλαγής διεύθυνσης email";
 "error_action_failed" = "Απέτυχε: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Κάλεσε φίλους";
 "ref_use_coupon" = "Χρήση κουπονιού";
 "reg_ref_label" = "Κωδικός φίλου (προαιρετικό)";
+"revenge_after_stop" = "Ο χρόνος για να ανταποδώσεις ξεκινά όταν τελειώσει η ακινησία σου.";
 "revenge_double" = "Διπλοί πόντοι";
 "revenge_exclaim" = "Εκδίκηση!";
 "revenge_exclaim_gentle" = "Ρεβάνς!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Παγίδα γέλιου — ζάλη 5s";
 "trap_effect_penalty" = "⚡ Ποινή πόντων: %1$d π.";
 "trap_effect_slowdown" = "🐌 Επιβράδυνση: %1$d%%";
+"trap_effect_stop" = "⏱ Ακινησία: %1$@";
 "trap_effect_timeout" = "⏱ Ακινησία: %1$ds";
 "trap_kind_laughter" = "Γέλιο";
 "trap_kind_penalty" = "Ποινή";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Στήθηκε από";
 "trap_unknown" = "Άγνωστο";
 "trapped_count_format" = "Παγιδεύτηκες: %1$d";
+"trapped_frozen_for" = "Είσαι παγωμένος για %1$@!";
+"trapped_no_place" = "Σε έπιασαν! Δεν μπορείς να τοποθετήσεις παγίδες για ακόμη %1$@";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Ζητώ ρητά την άμεση έναρξη της παροχής της υπηρεσίας ψηφιακού περιεχομένου και αναγνωρίζω ότι με τον τρόπο αυτό χάνω το δικαίωμα υπαναχώρησης εντός 14 ημερών.";
 "waiver_title" = "Πριν από την αγορά";

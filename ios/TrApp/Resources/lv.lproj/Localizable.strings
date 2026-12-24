@@ -182,6 +182,7 @@
 "capture_label_damage" = "BOJĀJUMS";
 "capture_label_to_owner" = "ĪPAŠNIEKAM";
 "capture_placed_by" = "IZVIETOJA • %1$@";
+"capture_stop_banner" = "Tevi noķēra – slazdus varēsi atkal izlikt pēc %1$@";
 "capture_subtitle_caught" = "TU IEKRITI: %1$@";
 "capture_subtitle_scored" = "%1$@ IEKRITA TAVĀ SLAZDĀ";
 "capture_tag_prank" = "😂 Joku zona";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Paldies!";
 "don_title" = "Atbalsti lietotni";
 "don_try_again" = "Mēģināt vēlreiz";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d st";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Mans pašreizējais e-pasts ir %1$@. Lūdzu, nomaini to uz jauno: \n\n";
 "email_change_subject" = "Uzsākts e-pasta adreses maiņas pieprasījums";
 "error_action_failed" = "Neizdevās: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Uzaicini draugus";
 "ref_use_coupon" = "Izmantot kuponu";
 "reg_ref_label" = "Drauga kods (nav obligāts)";
+"revenge_after_stop" = "Laiks atspēlēties sāksies, kad beigsies tava pauze.";
 "revenge_double" = "Dubulti punkti";
 "revenge_exclaim" = "Atriebība!";
 "revenge_exclaim_gentle" = "Revanšs!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Smieklu slazds — 5 s apdullināšana";
 "trap_effect_penalty" = "⚡ Punktu sods: %1$d p.";
 "trap_effect_slowdown" = "🐌 Palēnināšana: %1$d%%";
+"trap_effect_stop" = "⏱ Pauze: %1$@";
 "trap_effect_timeout" = "⏱ Pauze: %1$ds";
 "trap_kind_laughter" = "Smiekli";
 "trap_kind_penalty" = "Sods";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Izvietoja";
 "trap_unknown" = "Nezināms";
 "trapped_count_format" = "Iekritis: %1$d";
+"trapped_frozen_for" = "Tu esi iesaldēts uz %1$@!";
+"trapped_no_place" = "Tevi noķēra! Vēl %1$@ nevari izlikt slazdus.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Es skaidri lūdzu nekavējoties sākt digitālā satura pakalpojuma sniegšanu un apzinos, ka tādējādi zaudēju savas 14 dienu atteikuma tiesības.";
 "waiver_title" = "Pirms pirkuma";

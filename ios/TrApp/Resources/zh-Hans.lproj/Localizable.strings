@@ -182,6 +182,7 @@
 "capture_label_damage" = "伤害";
 "capture_label_to_owner" = "归属者";
 "capture_placed_by" = "放置者 • %1$@";
+"capture_stop_banner" = "你被抓住了 – %1$@后可以再次放置陷阱";
 "capture_subtitle_caught" = "你踩进了%1$@";
 "capture_subtitle_scored" = "%1$@ 踩进了你的陷阱";
 "capture_tag_prank" = "😂 恶作剧区";
@@ -272,6 +273,10 @@
 "don_thank_you" = "谢谢你！";
 "don_title" = "支持本应用";
 "don_try_again" = "重试";
+"dur_d" = "%1$d天";
+"dur_h" = "%1$d小时";
+"dur_m" = "%1$d分";
+"dur_s" = "%1$d秒";
 "email_change_message_format" = "我当前的邮箱是 %1$@。请将其更改为新邮箱：\n\n";
 "email_change_subject" = "已发起邮箱地址变更请求";
 "error_action_failed" = "失败：%1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "邀请好友";
 "ref_use_coupon" = "使用优惠码";
 "reg_ref_label" = "好友邀请码（选填）";
+"revenge_after_stop" = "冻结结束后，反击时间才开始计算。";
 "revenge_double" = "双倍积分";
 "revenge_exclaim" = "复仇！";
 "revenge_exclaim_gentle" = "反击！";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 搞笑陷阱 — 定身 5 秒";
 "trap_effect_penalty" = "⚡ 扣分：%1$d 分";
 "trap_effect_slowdown" = "🐌 减速：%1$d%%";
+"trap_effect_stop" = "⏱ 冻结：%1$@";
 "trap_effect_timeout" = "⏱ 冻结：%1$d秒";
 "trap_kind_laughter" = "搞笑";
 "trap_kind_penalty" = "扣分";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "放置者";
 "trap_unknown" = "未知";
 "trapped_count_format" = "困住：%1$d";
+"trapped_frozen_for" = "你被冻结 %1$@！";
+"trapped_no_place" = "你被抓住了！还要等 %1$@ 才能放置陷阱。";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "我明确要求立即开始提供数字内容服务，并确认知悉我将因此丧失 14 天的撤回权。";
 "waiver_title" = "购买前须知";

@@ -26,6 +26,10 @@ enum ServerErrorText {
         let ns = error as NSError
 
         if ns.domain == FunctionsErrorDomain {
+            let f = FunctionsFailure(error)
+            if f.reason == CaptureStop.reason, let until = f.detailsMap.date("untilEpochMs") {
+                return Res(key: "capture_stop_banner", args: [durationText(max(1, CaptureStop.secondsLeft(until)))])
+            }
             if let r = resolveMessage(ns.localizedDescription) { return r }
             switch FunctionsErrorCode(rawValue: ns.code) {
             case .unavailable?, .deadlineExceeded?: return Res(key: "error_network")

@@ -182,6 +182,7 @@
 "capture_label_damage" = "SCHUED";
 "capture_label_to_owner" = "FIR DE BESËTZER";
 "capture_placed_by" = "GESAT VUN • %1$@";
+"capture_stop_banner" = "Du goufs erwëscht – an %1$@ kanns du erëm Falen opstellen";
 "capture_subtitle_caught" = "DU BASS AN ENG %1$@ GETRÄTT";
 "capture_subtitle_scored" = "%1$@ ASS AN DENG FAL GETRÄTT";
 "capture_tag_prank" = "😂 Spaass-Zon";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Merci!";
 "don_title" = "Ënnerstëtz d’App";
 "don_try_again" = "Nach eng Kéier";
+"dur_d" = "%1$d D";
+"dur_h" = "%1$d St.";
+"dur_m" = "%1$d Min.";
+"dur_s" = "%1$d Sek.";
 "email_change_message_format" = "Meng aktuell E-Mail ass %1$@. Ännert se w.e.g. op déi nei: \n\n";
 "email_change_subject" = "Ufro fir d’E-Mail-Adress z’änneren ugefaangen";
 "error_action_failed" = "Feelgeschloen: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Frënn alueden";
 "ref_use_coupon" = "Gutschäin aléisen";
 "reg_ref_label" = "Code vun engem Frënd (optional)";
+"revenge_after_stop" = "Deng Zäit fir zréckzeschloen fänkt un, wann däin Timeout eriwwer ass.";
 "revenge_double" = "Duebel Punkten";
 "revenge_exclaim" = "Rache!";
 "revenge_exclaim_gentle" = "Revanche!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Laach-Fal — 5s gelähmt";
 "trap_effect_penalty" = "⚡ Punkte-Strof: %1$d Pkt.";
 "trap_effect_slowdown" = "🐌 Verlueesamung: %1$d%%";
+"trap_effect_stop" = "⏱ Timeout: %1$@";
 "trap_effect_timeout" = "⏱ Timeout: %1$ds";
 "trap_kind_laughter" = "Laachen";
 "trap_kind_penalty" = "Strof";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Gesat vun";
 "trap_unknown" = "Onbekannt";
 "trapped_count_format" = "Gefaangen: %1$d";
+"trapped_frozen_for" = "Du bass fir %1$@ ageforen!";
+"trapped_no_place" = "Erwëscht! Du kanns nach %1$@ keng Falen opstellen.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Ech verlaangen ausdrécklech, datt mat der Liwwerung vum digitalen Inhalt direkt ugefaange gëtt, an ech huelen zur Kenntnis, datt ech doduerch mäi 14-Deeg-Réckzuchsrecht verléieren.";
 "waiver_title" = "Virum Kaf";

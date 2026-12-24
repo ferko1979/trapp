@@ -401,11 +401,26 @@ final class GameViewModel: ObservableObject {
 
     /// Client-side refill countdown; server re-sync every 5 minutes (Android tickRefillCountdowns).
     private func tickRefill() {
+        updateStop()
         if let last = bag.lastSync, Date().timeIntervalSince(last) >= 300 { loadBag(); return }
         for i in bag.items.indices {
             if let s = bag.items[i].secondsUntilNextRefill, s > 0 { bag.items[i].secondsUntilNextRefill = s - 1 }
         }
         if let s = bag.decoy?.item.secondsUntilNextRefill, s > 0 { bag.decoy?.item.secondsUntilNextRefill = s - 1 }
+    }
+
+    /// 12-23: seconds of the enforced stop after a capture; 0 = traps may be placed. Counts down every second,
+    /// so the bag unlocks by itself at the end.
+    @Published private(set) var stopSecondsLeft = 0
+
+    private func updateStop() {
+        let left = CaptureStop.secondsLeft(bag.placementBlockedUntil)
+        if left != stopSecondsLeft { stopSecondsLeft = left }
+    }
+
+    private func setPlacementBlocked(until: Date) {
+        bag.placementBlockedUntil = until
+        updateStop()
     }
 
     // MARK: Bag
@@ -430,7 +445,9 @@ final class GameViewModel: ObservableObject {
                                safeCount: d.int("safePlaceCount") ?? 1,
                                loading: false, error: nil, lastSync: Date(),
                                activity: TrapActivity(d.map("activity")),
-                               decoy: DecoyBag(d.map("decoy")))
+                               decoy: DecoyBag(d.map("decoy")),
+                               placementBlockedUntil: d.date("placementBlockedUntilEpochMs"))
+                updateStop()
             } catch {
                 bag.loading = false; bag.error = ServerErrorText.of(error)
             }
@@ -468,6 +485,9 @@ final class GameViewModel: ObservableObject {
                 placementError = T("web_home_err_own_base", fmtMeters(f.reasonValue ?? bag.safeRadius))
             } else if f.reason == "decoy_not_allowed" {
                 placementError = T("decoy_not_allowed")
+            } else if f.reason == CaptureStop.reason, let until = f.detailsMap.date("untilEpochMs") {
+                setPlacementBlocked(until: until)
+                placementError = CaptureStop.text(secondsLeft: CaptureStop.secondsLeft(until))
             } else {
                 placementError = T("error_placement_failed", ServerErrorText.of(error))
             }
@@ -636,6 +656,7 @@ final class GameViewModel: ObservableObject {
     /// Android GameActivity: the first event wins and plays its sound (or the effect's default).
     func showTrapped(_ e: TrappedEvent) {
         if e.revengeExpiresAt != nil { Task { await RevengesModel.shared.refresh() } }
+        if let until = e.placementBlockedUntil { setPlacementBlocked(until: until) }
         guard trapped == nil else { return }
         trapped = e
         Task { await TrapAssetStore.shared.ensureCatalog(for: e.trapTypeId) }   // caught_victim scene (12-21)

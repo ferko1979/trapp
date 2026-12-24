@@ -182,6 +182,7 @@
 "capture_label_damage" = "SCHADE";
 "capture_label_to_owner" = "NAAR EIGENAAR";
 "capture_placed_by" = "GEPLAATST DOOR • %1$@";
+"capture_stop_banner" = "Je bent gevangen – over %1$@ kun je weer vallen plaatsen";
 "capture_subtitle_caught" = "JE LIEP IN EEN %1$@";
 "capture_subtitle_scored" = "%1$@ LIEP IN JE VAL";
 "capture_tag_prank" = "😂 Grapzone";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Bedankt!";
 "don_title" = "Steun de app";
 "don_try_again" = "Opnieuw proberen";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d u";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Mijn huidige e-mailadres is %1$@. Wijzig het alsjeblieft naar het nieuwe: \n\n";
 "email_change_subject" = "Verzoek tot wijziging e-mailadres gestart";
 "error_action_failed" = "Mislukt: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Vrienden uitnodigen";
 "ref_use_coupon" = "Coupon gebruiken";
 "reg_ref_label" = "Code van een vriend (optioneel)";
+"revenge_after_stop" = "Je tijd om terug te slaan begint als je time-out voorbij is.";
 "revenge_double" = "Dubbele punten";
 "revenge_exclaim" = "Wraak!";
 "revenge_exclaim_gentle" = "Revanche!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Lachval — 5s verdoofd";
 "trap_effect_penalty" = "⚡ Scorestraf: %1$d ptn";
 "trap_effect_slowdown" = "🐌 Vertraging: %1$d%%";
+"trap_effect_stop" = "⏱ Time-out: %1$@";
 "trap_effect_timeout" = "⏱ Time-out: %1$ds";
 "trap_kind_laughter" = "Lachen";
 "trap_kind_penalty" = "Straf";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Gezet door";
 "trap_unknown" = "Onbekend";
 "trapped_count_format" = "Gevangen: %1$d";
+"trapped_frozen_for" = "Je bent %1$@ bevroren!";
+"trapped_no_place" = "Gevangen! Je kunt nog %1$@ geen vallen plaatsen.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Ik verzoek uitdrukkelijk om onmiddellijke levering van de digitale inhoud en ik erken dat ik daardoor mijn herroepingsrecht van 14 dagen verlies.";
 "waiver_title" = "Voordat je koopt";

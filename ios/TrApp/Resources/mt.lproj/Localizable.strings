@@ -182,6 +182,7 @@
 "capture_label_damage" = "ĦSARA";
 "capture_label_to_owner" = "LIS-SID";
 "capture_placed_by" = "TPOĠĠIET MINN • %1$@";
+"capture_stop_banner" = "Inqbadt – tista’ terġa’ tqiegħed nases wara %1$@";
 "capture_subtitle_caught" = "DĦALT F’%1$@";
 "capture_subtitle_scored" = "%1$@ DAĦAL FIN-NASSA TIEGĦEK";
 "capture_tag_prank" = "😂 Żona taċ-ċajt";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Grazzi!";
 "don_title" = "Appoġġja l-app";
 "don_try_again" = "Erġa’ pprova";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "L-e-mail attwali tiegħi hija %1$@. Jekk jogħġbok biddilha għal din il-ġdida: \n\n";
 "email_change_subject" = "Inbdiet talba għall-bdil tal-indirizz e-mail";
 "error_action_failed" = "Falla: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Stieden lil sħabek";
 "ref_use_coupon" = "Uża l-kupun";
 "reg_ref_label" = "Kodiċi ta' ħabib (mhux obbligatorju)";
+"revenge_after_stop" = "Il-ħin biex tirritalja jibda meta tintemm il-waqfa tiegħek.";
 "revenge_double" = "Punti doppji";
 "revenge_exclaim" = "Vendetta!";
 "revenge_exclaim_gentle" = "Rivinċita!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Nassa tad-daħk — 5s stordut";
 "trap_effect_penalty" = "⚡ Penali fil-punti: %1$d pt";
 "trap_effect_slowdown" = "🐌 Tnaqqis tal-veloċità: %1$d%%";
+"trap_effect_stop" = "⏱ Waqfa: %1$@";
 "trap_effect_timeout" = "⏱ Waqfa: %1$ds";
 "trap_kind_laughter" = "Daħk";
 "trap_kind_penalty" = "Penali";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Tpoġġiet minn";
 "trap_unknown" = "Mhux magħruf";
 "trapped_count_format" = "Maqbud: %1$d";
+"trapped_frozen_for" = "Int iffriżat għal %1$@!";
+"trapped_no_place" = "Inqbadt! Ma tistax tqiegħed nases għal %1$@ oħra.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Nitlob espressament li l-forniment tas-servizz tal-kontenut diġitali jibda immedjatament, u nirrikonoxxi li b'hekk nitlef id-dritt tiegħi ta' rtirar ta' 14-il jum.";
 "waiver_title" = "Qabel ma tixtri";

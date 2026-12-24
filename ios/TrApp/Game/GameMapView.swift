@@ -120,11 +120,16 @@ struct GameMapView: View {
                     Text(trap.decoy ? Decoys.emoji + "  " + T("decoy_as", trap.name) : "\(trap.displayEmoji)  \(trap.name)")
                         .font(.headline).foregroundStyle(Radar.text)
                     if trap.decoy { Text(T("decoy_only_you")).font(.footnote).foregroundStyle(Radar.gold) }
-                    Text(T("error_choose_location")).font(.footnote).foregroundStyle(Radar.textSec)
-                        .multilineTextAlignment(.center)
+                    if game.stopSecondsLeft > 0 {
+                        CaptureStopBanner(secondsLeft: game.stopSecondsLeft)
+                    } else {
+                        Text(T("error_choose_location")).font(.footnote).foregroundStyle(Radar.textSec)
+                            .multilineTextAlignment(.center)
+                    }
                     HStack {
                         Button(T("action_cancel_placement")) { game.cancelChoosing() }.buttonStyle(RadarOutlineButtonStyle())
                         Button(T("action_place_trap")) { Task { await game.confirmPlacement() } }.buttonStyle(RadarButtonStyle())
+                            .disabled(game.stopSecondsLeft > 0)
                     }
                 }
             }
@@ -212,6 +217,7 @@ struct BagSheet: View {
                         .foregroundStyle(Radar.textSec)
                     ActiveDayRow(activity: game.bag.activity,
                                  anyPaused: game.bag.items.contains { $0.refillPaused })
+                    if game.stopSecondsLeft > 0 { CaptureStopBanner(secondsLeft: game.stopSecondsLeft) }
                     if let e = game.bag.error { Text(e).foregroundStyle(Radar.trapSoft) }
                 }
                 Section(T("bag_section_traps")) {
@@ -221,11 +227,11 @@ struct BagSheet: View {
                         Button {
                             game.choose(item); dismiss()
                         } label: { BagRow(item: item) }
-                        .disabled(item.bagCount <= 0)
+                        .disabled(item.bagCount <= 0 || game.stopSecondsLeft > 0)
                     }
                 }
                 if let decoy = game.bag.decoy {
-                    DecoySection(decoy: decoy, traps: game.bag.items) { game.choose($0); dismiss() }
+                    DecoySection(decoy: decoy, traps: game.bag.items, blocked: game.stopSecondsLeft > 0) { game.choose($0); dismiss() }
                 }
                 Section { Text(T("bag_hint_select")).font(.footnote).foregroundStyle(Radar.textMuted) }
             }
@@ -543,8 +549,10 @@ private struct TrappedOverlay: View {
             if !event.ownerUsername.isEmpty {
                 Text(T("label_caught_by", event.ownerUsername)).font(.headline).foregroundStyle(Radar.text)
             }
-            Text(effectText).font(.subheadline).foregroundStyle(Radar.textSec).multilineTextAlignment(.center)
-            if let end = event.revengeExpiresAt, end > Date() { RevengeHint(expiresAt: end, gentle: event.revengeGentle) }
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                Text(effectText(now: context.date)).font(.subheadline).foregroundStyle(Radar.textSec).multilineTextAlignment(.center)
+            }
+            if let end = event.revengeExpiresAt, end > Date() { RevengeHint(expiresAt: end, gentle: event.revengeGentle, startsAt: event.revengeStartsAt) }
             Spacer()
             if let owner {
                 HStack(spacing: 10) {
@@ -562,9 +570,12 @@ private struct TrappedOverlay: View {
         .playerSafety(report: $report, block: $block)
     }
 
-    private var effectText: String {
+    private func effectText(now: Date) -> String {
         switch event.effectKind {
-        case "timeout": return T("label_trapped_effect_timeout", Int(event.effectValue))
+        case "timeout":
+            // 12-23: "you can't place traps" only when the server really enforces it; otherwise as before.
+            let left = CaptureStop.secondsLeft(event.placementBlockedUntil, now: now)
+            return left > 0 ? T("trapped_no_place", durationText(left)) : T("trapped_frozen_for", durationText(Int(event.effectValue)))
         case "laughter": return T("label_trapped_effect_fun")
         default: return T("notif_title_captured")
         }

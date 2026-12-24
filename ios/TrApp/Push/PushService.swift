@@ -131,8 +131,11 @@ final class PushService: NSObject, ObservableObject {
             ]
             // PT5: same shape as the `revenge` field of updatePlayerLocation.
             if let end = Int64(d["revengeExpiresAtMs"] ?? "") {
-                event["revenge"] = ["expiresAtMs": end, "gentle": d["revengeGentle"] == "true"] as [String: Any]
+                var revenge: [String: Any] = ["expiresAtMs": end, "gentle": d["revengeGentle"] == "true"]
+                if let start = Int64(d["revengeStartsAtMs"] ?? "") { revenge["startsAtMs"] = start }
+                event["revenge"] = revenge
             }
+            if let end = Int64(d["placementBlockedUntilEpochMs"] ?? "") { event["placementBlockedUntilEpochMs"] = end }
             save(event, key: pendingTrappedKey)
         case "trap_captured":
             guard defaults.string(forKey: pendingVictoryKey) == nil else { return }

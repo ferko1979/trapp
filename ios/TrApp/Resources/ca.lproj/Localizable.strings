@@ -182,6 +182,7 @@
 "capture_label_damage" = "DANY";
 "capture_label_to_owner" = "AL PROPIETARI";
 "capture_placed_by" = "COL·LOCAT PER • %1$@";
+"capture_stop_banner" = "T’han atrapat: podràs tornar a col·locar trampes d’aquí a %1$@";
 "capture_subtitle_caught" = "HAS CAIGUT EN UN %1$@";
 "capture_subtitle_scored" = "%1$@ HA CAIGUT AL TEU PARANY";
 "capture_tag_prank" = "😂 Zona de broma";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Gràcies!";
 "don_title" = "Dona suport a l'app";
 "don_try_again" = "Torna-ho a provar";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "El meu correu actual és %1$@. Canvieu-lo pel nou, si us plau: \n\n";
 "email_change_subject" = "Sol·licitud de canvi d'adreça electrònica iniciada";
 "error_action_failed" = "Error: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Convida amics";
 "ref_use_coupon" = "Fes servir el cupó";
 "reg_ref_label" = "Codi d'un amic (opcional)";
+"revenge_after_stop" = "El temps per tornar-t'hi comença quan s'acabi la teva pausa.";
 "revenge_double" = "Punts dobles";
 "revenge_exclaim" = "Venjança!";
 "revenge_exclaim_gentle" = "Revenja!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Parany de riure — 5s atordit";
 "trap_effect_penalty" = "⚡ Penalització: %1$d pts";
 "trap_effect_slowdown" = "🐌 Alentiment: %1$d%%";
+"trap_effect_stop" = "⏱ Pausa: %1$@";
 "trap_effect_timeout" = "⏱ Pausa: %1$ds";
 "trap_kind_laughter" = "Riure";
 "trap_kind_penalty" = "Penalització";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Posat per";
 "trap_unknown" = "Desconegut";
 "trapped_count_format" = "Atrapat: %1$d";
+"trapped_frozen_for" = "Estàs congelat durant %1$@!";
+"trapped_no_place" = "T’han atrapat! No pots col·locar trampes durant %1$@ més.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Sol·licito expressament l'inici immediat del servei de contingut digital i reconec que, en fer-ho, perdo el meu dret de desistiment de 14 dies.";
 "waiver_title" = "Abans de comprar";

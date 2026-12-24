@@ -8,11 +8,14 @@ struct RevengeEntry: Identifiable {
     let id: String, username: String
     let expiresAt: Date
     let multiplier: Int
+    /// 12-23: end of my running capture stop, the time is counted from there; nil = no stop.
+    let startsAt: Date?
 
     init?(_ d: [String: Any]) {
         guard let end = d.date("expiresAtMs"), !d.string("id").isEmpty else { return nil }
         id = d.string("id"); username = d.string("username")
         expiresAt = end; multiplier = d.int("multiplier") ?? 2
+        startsAt = d.date("startsAtMs")
     }
 }
 
@@ -134,15 +137,30 @@ struct RevengeCountdown: View {
     }
 }
 
+/// While my capture stop runs: the revenge time starts at its end (12-23). Afterwards `otherwise`, or nothing.
+struct RevengeStopNote: View {
+    let startsAt: Date?
+    var otherwise: String? = nil
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            if let text = CaptureStop.secondsLeft(startsAt, now: context.date) > 0 ? T("revenge_after_stop") : otherwise {
+                Text(text).font(.footnote).foregroundStyle(Radar.textSec)
+            }
+        }
+    }
+}
+
 /// On the "You've been trapped!" screen: a revenge is open, and how long.
 struct RevengeHint: View {
     let expiresAt: Date
     let gentle: Bool
+    var startsAt: Date? = nil
 
     var body: some View {
         VStack(spacing: 4) {
             Text(verbatim: "🔥 " + RevengeText.title(gentle)).font(.subheadline.bold()).foregroundStyle(Radar.gold)
-            Text(T("revenge_hint")).font(.footnote).foregroundStyle(Radar.textSec).multilineTextAlignment(.center)
+            RevengeStopNote(startsAt: startsAt, otherwise: T("revenge_hint")).multilineTextAlignment(.center)
             RevengeCountdown(until: expiresAt)
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
@@ -185,6 +203,7 @@ struct RevengeSheet: View {
                                     Text(RevengeText.points(r.multiplier)).font(.footnote.bold()).foregroundStyle(Radar.gold)
                                 }
                                 RevengeCountdown(until: r.expiresAt)
+                                RevengeStopNote(startsAt: r.startsAt)
                             }
                         }
                     }

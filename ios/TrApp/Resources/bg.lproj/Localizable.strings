@@ -182,6 +182,7 @@
 "capture_label_damage" = "ЩЕТА";
 "capture_label_to_owner" = "ЗА СОБСТВЕНИКА";
 "capture_placed_by" = "ПОСТАВЕН ОТ • %1$@";
+"capture_stop_banner" = "Хванаха те – можеш отново да поставяш капани след %1$@";
 "capture_subtitle_caught" = "ПОПАДНА В: %1$@";
 "capture_subtitle_scored" = "%1$@ ПОПАДНА В ТВОЯ КАПАН";
 "capture_tag_prank" = "😂 Зона за шеги";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Благодарим!";
 "don_title" = "Подкрепи приложението";
 "don_try_again" = "Опитай пак";
+"dur_d" = "%1$d д";
+"dur_h" = "%1$d ч";
+"dur_m" = "%1$d мин";
+"dur_s" = "%1$d с";
 "email_change_message_format" = "Сегашният ми имейл е %1$@. Моля, сменете го с новия: \n\n";
 "email_change_subject" = "Заявка за смяна на имейл адрес";
 "error_action_failed" = "Неуспех: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Покани приятели";
 "ref_use_coupon" = "Използвай купона";
 "reg_ref_label" = "Код от приятел (по избор)";
+"revenge_after_stop" = "Времето за ответен удар започва, когато паузата ти свърши.";
 "revenge_double" = "Двойни точки";
 "revenge_exclaim" = "Отмъщение!";
 "revenge_exclaim_gentle" = "Реванш!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Капан за смях — 5s зашеметяване";
 "trap_effect_penalty" = "⚡ Наказание: %1$d т.";
 "trap_effect_slowdown" = "🐌 Забавяне: %1$d%%";
+"trap_effect_stop" = "⏱ Пауза: %1$@";
 "trap_effect_timeout" = "⏱ Пауза: %1$ds";
 "trap_kind_laughter" = "Смях";
 "trap_kind_penalty" = "Наказание";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Поставен от";
 "trap_unknown" = "Неизвестен";
 "trapped_count_format" = "В капан: %1$d";
+"trapped_frozen_for" = "Замразен си за %1$@!";
+"trapped_no_place" = "Хванаха те! Още %1$@ не можеш да поставяш капани.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Изрично искам незабавно започване на услугата с цифрово съдържание и потвърждавам, че с това губя правото си на отказ от договора в 14-дневен срок.";
 "waiver_title" = "Преди да купиш";

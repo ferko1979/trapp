@@ -182,6 +182,7 @@
 "capture_label_damage" = "DANO";
 "capture_label_to_owner" = "AO DONO";
 "capture_placed_by" = "COLOCADA POR • %1$@";
+"capture_stop_banner" = "Atrapáronte: poderás volver colocar trampas en %1$@";
 "capture_subtitle_caught" = "CAÍCHES NUNHA %1$@";
 "capture_subtitle_scored" = "%1$@ CAEU NA TÚA TRAMPA";
 "capture_tag_prank" = "😂 Zona de bromas";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Grazas!";
 "don_title" = "Apoia a app";
 "don_try_again" = "Tentar de novo";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "O meu correo actual é %1$@. Por favor, cambiádeo polo novo: \n\n";
 "email_change_subject" = "Solicitude de cambio de enderezo de correo iniciada";
 "error_action_failed" = "Erro: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Convida amigos";
 "ref_use_coupon" = "Usar cupón";
 "reg_ref_label" = "Código dun amigo (opcional)";
+"revenge_after_stop" = "O tempo para devolverlla comeza cando remate o teu bloqueo.";
 "revenge_double" = "Puntos dobres";
 "revenge_exclaim" = "Vinganza!";
 "revenge_exclaim_gentle" = "Revancha!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Trampa da risa — 5s atordado";
 "trap_effect_penalty" = "⚡ Penalización: %1$d ptos";
 "trap_effect_slowdown" = "🐌 Ralentización: %1$d%%";
+"trap_effect_stop" = "⏱ Bloqueo: %1$@";
 "trap_effect_timeout" = "⏱ Bloqueo: %1$ds";
 "trap_kind_laughter" = "Risa";
 "trap_kind_penalty" = "Penalización";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Posta por";
 "trap_unknown" = "Descoñecida";
 "trapped_count_format" = "Atrapado: %1$d";
+"trapped_frozen_for" = "Estás conxelado durante %1$@!";
+"trapped_no_place" = "Atrapáronte! Non podes colocar trampas durante %1$@ máis.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Solicito expresamente o inicio inmediato do servizo de contido dixital e recoñezo que, en consecuencia, perdo o meu dereito de desistencia de 14 días.";
 "waiver_title" = "Antes de comprar";

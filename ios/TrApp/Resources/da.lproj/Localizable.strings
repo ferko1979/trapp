@@ -182,6 +182,7 @@
 "capture_label_damage" = "SKADE";
 "capture_label_to_owner" = "TIL EJER";
 "capture_placed_by" = "PLACERET AF • %1$@";
+"capture_stop_banner" = "Du blev fanget – du kan placere fælder igen om %1$@";
 "capture_subtitle_caught" = "DU GIK I EN %1$@";
 "capture_subtitle_scored" = "%1$@ GIK I DIN FÆLDE";
 "capture_tag_prank" = "😂 Pjatzone";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Tak!";
 "don_title" = "Støt appen";
 "don_try_again" = "Prøv igen";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d t";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Min nuværende e-mail er %1$@. Skift den venligst til den nye: \n\n";
 "email_change_subject" = "Anmodning om ændring af e-mailadresse startet";
 "error_action_failed" = "Mislykkedes: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Inviter venner";
 "ref_use_coupon" = "Brug kupon";
 "reg_ref_label" = "Vens kode (valgfri)";
+"revenge_after_stop" = "Din tid til at slå igen starter, når din timeout er slut.";
 "revenge_double" = "Dobbelt point";
 "revenge_exclaim" = "Hævn!";
 "revenge_exclaim_gentle" = "Revanche!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Grinefælde — 5 s lammet";
 "trap_effect_penalty" = "⚡ Pointstraf: %1$d point";
 "trap_effect_slowdown" = "🐌 Opbremsning: %1$d%%";
+"trap_effect_stop" = "⏱ Timeout: %1$@";
 "trap_effect_timeout" = "⏱ Timeout: %1$ds";
 "trap_kind_laughter" = "Latter";
 "trap_kind_penalty" = "Straf";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Sat af";
 "trap_unknown" = "Ukendt";
 "trapped_count_format" = "Fanget i fælde: %1$d";
+"trapped_frozen_for" = "Du er frosset i %1$@!";
+"trapped_no_place" = "Fanget! Du kan ikke placere fælder i endnu %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Jeg anmoder udtrykkeligt om, at leveringen af den digitale indholdstjeneste begynder med det samme, og jeg anerkender, at jeg dermed mister min 14-dages fortrydelsesret.";
 "waiver_title" = "Før du køber";

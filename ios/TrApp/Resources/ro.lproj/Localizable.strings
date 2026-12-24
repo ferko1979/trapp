@@ -182,6 +182,7 @@
 "capture_label_damage" = "DAUNE";
 "capture_label_to_owner" = "PROPRIETARULUI";
 "capture_placed_by" = "PLASAT DE • %1$@";
+"capture_stop_banner" = "Ai fost prins – poți plasa din nou capcane peste %1$@";
 "capture_subtitle_caught" = "AI CĂZUT ÎN O %1$@";
 "capture_subtitle_scored" = "%1$@ A CĂZUT ÎN CAPCANA TA";
 "capture_tag_prank" = "😂 Zona farselor";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Mulțumim!";
 "don_title" = "Susține aplicația";
 "don_try_again" = "Încearcă din nou";
+"dur_d" = "%1$d z";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "E-mailul meu actual este %1$@. Vă rugăm să îl schimbați cu cel nou: \n\n";
 "email_change_subject" = "Cerere de schimbare a adresei de e-mail inițiată";
 "error_action_failed" = "Eșuat: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Invită prieteni";
 "ref_use_coupon" = "Folosește cuponul";
 "reg_ref_label" = "Codul unui prieten (opțional)";
+"revenge_after_stop" = "Timpul pentru a răspunde la lovitură începe când ți se termină pauza forțată.";
 "revenge_double" = "Puncte duble";
 "revenge_exclaim" = "Răzbunare!";
 "revenge_exclaim_gentle" = "Revanșă!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Capcana râsului — 5 s amețeală";
 "trap_effect_penalty" = "⚡ Penalizare: %1$d puncte";
 "trap_effect_slowdown" = "🐌 Încetinire: %1$d%%";
+"trap_effect_stop" = "⏱ Pauză forțată: %1$@";
 "trap_effect_timeout" = "⏱ Pauză forțată: %1$d s";
 "trap_kind_laughter" = "Râs";
 "trap_kind_penalty" = "Penalizare";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Pusă de";
 "trap_unknown" = "Necunoscut";
 "trapped_count_format" = "Capturat în capcană: %1$d";
+"trapped_frozen_for" = "Ești înghețat timp de %1$@!";
+"trapped_no_place" = "Ai fost prins! Nu poți plasa capcane încă %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Solicit în mod expres începerea imediată a furnizării serviciului de conținut digital și iau la cunoștință că, prin aceasta, îmi pierd dreptul de retragere de 14 zile.";
 "waiver_title" = "Înainte de cumpărare";

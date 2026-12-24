@@ -182,6 +182,7 @@
 "capture_label_damage" = "SEBZÉS";
 "capture_label_to_owner" = "TULAJDONOSNAK";
 "capture_placed_by" = "ELHELYEZTE • %1$@";
+"capture_stop_banner" = "Elkaptak – %1$@ múlva rakhatsz le újra csapdát";
 "capture_subtitle_caught" = "BELÉPTÉL EGY %1$@ CSAPDÁBA";
 "capture_subtitle_scored" = "%1$@ BELEMENT A CSAPDÁDBA";
 "capture_tag_prank" = "😂 Csínyzóna";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Köszönjük!";
 "don_title" = "Támogasd az appot";
 "don_try_again" = "Újrapróbálom";
+"dur_d" = "%1$d n";
+"dur_h" = "%1$d ó";
+"dur_m" = "%1$d p";
+"dur_s" = "%1$d mp";
 "email_change_message_format" = "A jelenlegi e-mail címem %1$@. Kérem módosítsák az újra: \n\n";
 "email_change_subject" = "E-mail cím módosítási kérelem elindítva";
 "error_action_failed" = "Hiba: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Hívd meg a barátaidat";
 "ref_use_coupon" = "Kupon felhasználása";
 "reg_ref_label" = "Barátod kódja (nem kötelező)";
+"revenge_after_stop" = "A visszavágás ideje a megállásod után indul.";
 "revenge_double" = "Dupla pont";
 "revenge_exclaim" = "Bosszú!";
 "revenge_exclaim_gentle" = "Visszavágó!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Nevetőcsapda — 5 mp kábulat";
 "trap_effect_penalty" = "⚡ Pontlevonás: %1$d pont";
 "trap_effect_slowdown" = "🐌 Lassítás: %1$d%%";
+"trap_effect_stop" = "⏱ Megállás: %1$@";
 "trap_effect_timeout" = "⏱ Kizárás: %1$d mp";
 "trap_kind_laughter" = "Nevetés";
 "trap_kind_penalty" = "Büntetés";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Lerakta";
 "trap_unknown" = "Ismeretlen";
 "trapped_count_format" = "Csapdába ejtve: %1$d";
+"trapped_frozen_for" = "%1$@ időre be vagy fagyasztva!";
+"trapped_no_place" = "Elkaptak! Még %1$@ nem rakhatsz le csapdát.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Kérem a digitális tartalom szolgáltatásának azonnali megkezdését, és tudomásul veszem, hogy ezzel elveszítem a 14 napos elállási jogomat.";
 "waiver_title" = "Vásárlás előtt";

@@ -182,6 +182,7 @@
 "capture_label_damage" = "KALTEA";
 "capture_label_to_owner" = "JABEARENTZAT";
 "capture_placed_by" = "JARTZAILEA • %1$@";
+"capture_stop_banner" = "Harrapatu zaituzte – berriz tranpak jartzeko falta dena: %1$@";
 "capture_subtitle_caught" = "%1$@ BATEAN EROR ZARA";
 "capture_subtitle_scored" = "%1$@ ZURE TRANPAN ERORI DA";
 "capture_tag_prank" = "😂 Txantxa-eremua";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Eskerrik asko!";
 "don_title" = "Lagundu aplikazioari";
 "don_try_again" = "Saiatu berriro";
+"dur_d" = "%1$d egun";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Nire egungo helbidea %1$@ da. Aldatu berri honetara, mesedez: \n\n";
 "email_change_subject" = "Helbide elektronikoa aldatzeko eskaera hasi da";
 "error_action_failed" = "Huts egin du: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Gonbidatu lagunak";
 "ref_use_coupon" = "Erabili kupoia";
 "reg_ref_label" = "Lagunaren kodea (aukerakoa)";
+"revenge_after_stop" = "Kolpea itzultzeko denbora zure blokeoa amaitzean hasiko da.";
 "revenge_double" = "Puntu bikoitzak";
 "revenge_exclaim" = "Mendekua!";
 "revenge_exclaim_gentle" = "Errebantxa!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Barre-tranpa — 5s zorabiatuta";
 "trap_effect_penalty" = "⚡ Puntu-zigorra: %1$d pt";
 "trap_effect_slowdown" = "🐌 Moteltzea: %%%1$d";
+"trap_effect_stop" = "⏱ Blokeoa: %1$@";
 "trap_effect_timeout" = "⏱ Blokeoa: %1$ds";
 "trap_kind_laughter" = "Barrea";
 "trap_kind_penalty" = "Zigorra";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Jartzailea";
 "trap_unknown" = "Ezezaguna";
 "trapped_count_format" = "Harrapatuta: %1$d";
+"trapped_frozen_for" = "Izoztuta zaude: %1$@!";
+"trapped_no_place" = "Harrapatu zaituzte! Ezin duzu tranparik jarri. Falta dena: %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Berariaz eskatzen dut eduki digitalaren zerbitzua berehala hastea, eta onartzen dut, horren ondorioz, 14 eguneko atzera egiteko eskubidea galtzen dudala.";
 "waiver_title" = "Erosi aurretik";

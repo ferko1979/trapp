@@ -182,6 +182,7 @@
 "capture_label_damage" = "נזק";
 "capture_label_to_owner" = "לבעלים";
 "capture_placed_by" = "הוצבה על ידי • %1$@";
+"capture_stop_banner" = "תפסו אותך – אפשר יהיה להניח שוב מלכודות בעוד %1$@";
 "capture_subtitle_caught" = "נכנסת ל%1$@";
 "capture_subtitle_scored" = "%1$@ נכנס למלכודת שלך";
 "capture_tag_prank" = "😂 אזור מתיחות";
@@ -272,6 +273,10 @@
 "don_thank_you" = "תודה!";
 "don_title" = "תמכו באפליקציה";
 "don_try_again" = "נסה שוב";
+"dur_d" = "%1$d י׳";
+"dur_h" = "%1$d שע׳";
+"dur_m" = "%1$d דק׳";
+"dur_s" = "%1$d שנ׳";
 "email_change_message_format" = "הדוא״ל הנוכחי שלי הוא %1$@. נא לשנות אותו לכתובת החדשה: \n\n";
 "email_change_subject" = "נפתחה בקשה לשינוי כתובת דוא״ל";
 "error_action_failed" = "נכשל: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "הזמנת חברים";
 "ref_use_coupon" = "שימוש בקופון";
 "reg_ref_label" = "קוד של חבר (לא חובה)";
+"revenge_after_stop" = "הזמן להחזיר מתחיל כשההשעיה שלך מסתיימת.";
 "revenge_double" = "ניקוד כפול";
 "revenge_exclaim" = "נקמה!";
 "revenge_exclaim_gentle" = "משחק גומלין!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 מלכודת צחוק — 5 שנ׳ הלם";
 "trap_effect_penalty" = "⚡ קנס ניקוד: %1$d נק׳";
 "trap_effect_slowdown" = "🐌 האטה: %1$d%%";
+"trap_effect_stop" = "⏱ השעיה: %1$@";
 "trap_effect_timeout" = "⏱ השעיה: %1$d שנ׳";
 "trap_kind_laughter" = "צחוק";
 "trap_kind_penalty" = "קנס";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "הוצבה על ידי";
 "trap_unknown" = "לא ידוע";
 "trapped_count_format" = "נלכדו: %1$d";
+"trapped_frozen_for" = "אתה/את קפוא/ה למשך %1$@!";
+"trapped_no_place" = "תפסו אותך! אי אפשר להניח מלכודות עוד %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "אני מבקש במפורש להתחיל באספקת שירות התוכן הדיגיטלי באופן מיידי, ואני מאשר כי ידוע לי שבכך אני מאבד את זכותי לבטל את העסקה בתוך 14 ימים.";
 "waiver_title" = "לפני הרכישה";

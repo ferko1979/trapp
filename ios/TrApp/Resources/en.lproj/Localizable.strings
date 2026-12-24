@@ -182,6 +182,7 @@
 "capture_label_damage" = "DAMAGE";
 "capture_label_to_owner" = "TO OWNER";
 "capture_placed_by" = "PLACED BY • %1$@";
+"capture_stop_banner" = "You were caught – you can place traps again in %1$@";
 "capture_subtitle_caught" = "YOU WALKED INTO A %1$@";
 "capture_subtitle_scored" = "%1$@ WALKED INTO YOUR TRAP";
 "capture_tag_prank" = "😂 Prank zone";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Thank You!";
 "don_title" = "Support the App";
 "don_try_again" = "Try Again";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "My current email is %1$@. Please change it to the new one: \n\n";
 "email_change_subject" = "Email address change request initiated";
 "error_action_failed" = "Failed: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Invite friends";
 "ref_use_coupon" = "Use coupon";
 "reg_ref_label" = "Friend's code (optional)";
+"revenge_after_stop" = "Your time to strike back starts when your timeout ends.";
 "revenge_double" = "Double points";
 "revenge_exclaim" = "Revenge!";
 "revenge_exclaim_gentle" = "Comeback!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Laughter trap — 5s stun";
 "trap_effect_penalty" = "⚡ Score penalty: %1$d pts";
 "trap_effect_slowdown" = "🐌 Slowdown: %1$d%%";
+"trap_effect_stop" = "⏱ Timeout: %1$@";
 "trap_effect_timeout" = "⏱ Timeout: %1$ds";
 "trap_kind_laughter" = "Laughter";
 "trap_kind_penalty" = "Penalty";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Set by";
 "trap_unknown" = "Unknown";
 "trapped_count_format" = "Trapped: %1$d";
+"trapped_frozen_for" = "You are frozen for %1$@!";
+"trapped_no_place" = "Caught! You can’t place traps for another %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "I request the immediate start of the digital content service, and I acknowledge that I thereby lose my 14-day right of withdrawal.";
 "waiver_title" = "Before you buy";

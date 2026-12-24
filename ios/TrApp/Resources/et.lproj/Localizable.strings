@@ -182,6 +182,7 @@
 "capture_label_damage" = "KAHJU";
 "capture_label_to_owner" = "OMANIKULE";
 "capture_placed_by" = "PAIGALDAS • %1$@";
+"capture_stop_banner" = "Sind püüti kinni – uuesti saad lõkse panna, kui möödub %1$@";
 "capture_subtitle_caught" = "ASTUSID LÕKSU: %1$@";
 "capture_subtitle_scored" = "%1$@ ASTUS SINU LÕKSU";
 "capture_tag_prank" = "😂 Vembuala";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Aitäh!";
 "don_title" = "Toeta rakendust";
 "don_try_again" = "Proovi uuesti";
+"dur_d" = "%1$d p";
+"dur_h" = "%1$d t";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Minu praegune e-post on %1$@. Palun muuda see uueks: \n\n";
 "email_change_subject" = "E-posti aadressi muutmise taotlus algatatud";
 "error_action_failed" = "Ebaõnnestus: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Kutsu sõpru";
 "ref_use_coupon" = "Kasuta kupongi";
 "reg_ref_label" = "Sõbra kood (valikuline)";
+"revenge_after_stop" = "Vastulöögi aeg algab siis, kui su paus lõpeb.";
 "revenge_double" = "Topeltpunktid";
 "revenge_exclaim" = "Kättemaks!";
 "revenge_exclaim_gentle" = "Revanš!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Naerulõks — 5s uimastus";
 "trap_effect_penalty" = "⚡ Punktikaristus: %1$d p";
 "trap_effect_slowdown" = "🐌 Aeglustus: %1$d%%";
+"trap_effect_stop" = "⏱ Paus: %1$@";
 "trap_effect_timeout" = "⏱ Paus: %1$ds";
 "trap_kind_laughter" = "Naer";
 "trap_kind_penalty" = "Karistus";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Seadis";
 "trap_unknown" = "Tundmatu";
 "trapped_count_format" = "Lõksus: %1$d";
+"trapped_frozen_for" = "Oled külmutatud: %1$@!";
+"trapped_no_place" = "Sind püüti kinni! Sa ei saa veel lõkse panna. Jäänud: %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Taotlen sõnaselgelt digitaalse sisu teenuse osutamise viivitamatut alustamist ja kinnitan, et kaotan seeläbi oma 14-päevase taganemisõiguse.";
 "waiver_title" = "Enne ostmist";

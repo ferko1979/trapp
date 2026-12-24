@@ -182,6 +182,7 @@
 "capture_label_damage" = "OBRAŻENIA";
 "capture_label_to_owner" = "DLA WŁAŚCICIELA";
 "capture_placed_by" = "POSTAWIŁ • %1$@";
+"capture_stop_banner" = "Złapano cię – znów postawisz pułapkę za %1$@";
 "capture_subtitle_caught" = "WPADŁEŚ W: %1$@";
 "capture_subtitle_scored" = "%1$@ WPADŁ W TWOJĄ PUŁAPKĘ";
 "capture_tag_prank" = "😂 Strefa psikusów";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Dziękujemy!";
 "don_title" = "Wesprzyj aplikację";
 "don_try_again" = "Spróbuj ponownie";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d godz.";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Mój obecny e-mail to %1$@. Zmieńcie go proszę na nowy: \n\n";
 "email_change_subject" = "Zgłoszono prośbę o zmianę adresu e-mail";
 "error_action_failed" = "Błąd: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Zaproś znajomych";
 "ref_use_coupon" = "Użyj kuponu";
 "reg_ref_label" = "Kod znajomego (opcjonalnie)";
+"revenge_after_stop" = "Czas na rewanż zacznie się, gdy skończy się twoje zamrożenie.";
 "revenge_double" = "Podwójne punkty";
 "revenge_exclaim" = "Zemsta!";
 "revenge_exclaim_gentle" = "Rewanż!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Śmieszna pułapka — 5 s ogłuszenia";
 "trap_effect_penalty" = "⚡ Kara punktowa: %1$d pkt";
 "trap_effect_slowdown" = "🐌 Spowolnienie: %1$d%%";
+"trap_effect_stop" = "⏱ Zamrożenie: %1$@";
 "trap_effect_timeout" = "⏱ Zamrożenie: %1$ds";
 "trap_kind_laughter" = "Śmiech";
 "trap_kind_penalty" = "Kara";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Postawił(a)";
 "trap_unknown" = "Nieznana";
 "trapped_count_format" = "Złapany: %1$d";
+"trapped_frozen_for" = "Jesteś zamrożony na %1$@!";
+"trapped_no_place" = "Złapano cię! Jeszcze przez %1$@ nie możesz stawiać pułapek.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Wyraźnie żądam natychmiastowego rozpoczęcia świadczenia usługi dostarczania treści cyfrowych i przyjmuję do wiadomości, że tym samym tracę prawo do odstąpienia od umowy w terminie 14 dni.";
 "waiver_title" = "Przed zakupem";

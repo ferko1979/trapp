@@ -182,6 +182,7 @@
 "capture_label_damage" = "POŠKODENIE";
 "capture_label_to_owner" = "MAJITEĽOVI";
 "capture_placed_by" = "UMIESTNIL • %1$@";
+"capture_stop_banner" = "Chytili ťa – pasce môžeš znova klásť o %1$@";
 "capture_subtitle_caught" = "VOŠIEL SI DO %1$@";
 "capture_subtitle_scored" = "%1$@ VPADOL DO TVOJEJ PASCE";
 "capture_tag_prank" = "😂 Zóna žartov";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Ďakujeme!";
 "don_title" = "Podpor aplikáciu";
 "don_try_again" = "Skúsiť znova";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Moja aktuálna e-mailová adresa je %1$@. Prosím, zmeňte ju na novú: \n\n";
 "email_change_subject" = "Žiadosť o zmenu e-mailovej adresy bola iniciovaná";
 "error_action_failed" = "Zlyhalo: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Pozvi kamarátov";
 "ref_use_coupon" = "Použiť kupón";
 "reg_ref_label" = "Kód kamaráta (nepovinné)";
+"revenge_after_stop" = "Čas na odvetu začne plynúť, keď sa ti skončí vylúčenie.";
 "revenge_double" = "Dvojnásobné body";
 "revenge_exclaim" = "Pomsta!";
 "revenge_exclaim_gentle" = "Odveta!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Pasca smiechu — 5 s omráčenia";
 "trap_effect_penalty" = "⚡ Bodová pokuta: %1$d b.";
 "trap_effect_slowdown" = "🐌 Spomalenie: %1$d%%";
+"trap_effect_stop" = "⏱ Vylúčenie: %1$@";
 "trap_effect_timeout" = "⏱ Vylúčenie: %1$d s";
 "trap_kind_laughter" = "Smiech";
 "trap_kind_penalty" = "Pokuta";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Nastavil";
 "trap_unknown" = "Neznáme";
 "trapped_count_format" = "Chytené do pasce: %1$d";
+"trapped_frozen_for" = "Si zmrazený na %1$@!";
+"trapped_no_place" = "Chytili ťa! Ešte %1$@ nemôžeš klásť pasce.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Výslovne žiadam o okamžité začatie poskytovania digitálneho obsahu a beriem na vedomie, že tým strácam právo na odstúpenie od zmluvy v lehote 14 dní.";
 "waiver_title" = "Pred nákupom";

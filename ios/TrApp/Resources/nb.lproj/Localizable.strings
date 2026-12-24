@@ -182,6 +182,7 @@
 "capture_label_damage" = "SKADE";
 "capture_label_to_owner" = "TIL EIER";
 "capture_placed_by" = "PLASSERT AV • %1$@";
+"capture_stop_banner" = "Du ble fanget – du kan plassere feller igjen om %1$@";
 "capture_subtitle_caught" = "DU GIKK RETT I EN %1$@";
 "capture_subtitle_scored" = "%1$@ GIKK RETT I FELLEN DIN";
 "capture_tag_prank" = "😂 Spøkesone";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Tusen takk!";
 "don_title" = "Støtt appen";
 "don_try_again" = "Prøv igjen";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d t";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Min nåværende e-post er %1$@. Endre den til den nye: \n\n";
 "email_change_subject" = "Forespørsel om endring av e-postadresse startet";
 "error_action_failed" = "Mislyktes: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Inviter venner";
 "ref_use_coupon" = "Bruk kupong";
 "reg_ref_label" = "Kode fra en venn (valgfritt)";
+"revenge_after_stop" = "Tiden din til å slå tilbake starter når pausen din er over.";
 "revenge_double" = "Doble poeng";
 "revenge_exclaim" = "Hevn!";
 "revenge_exclaim_gentle" = "Revansj!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Latterfelle – 5 s lammelse";
 "trap_effect_penalty" = "⚡ Poengstraff: %1$d p";
 "trap_effect_slowdown" = "🐌 Nedbremsing: %1$d%%";
+"trap_effect_stop" = "⏱ Pause: %1$@";
 "trap_effect_timeout" = "⏱ Pause: %1$ds";
 "trap_kind_laughter" = "Latter";
 "trap_kind_penalty" = "Straff";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Satt av";
 "trap_unknown" = "Ukjent";
 "trapped_count_format" = "Fanget i felle: %1$d";
+"trapped_frozen_for" = "Du er frosset i %1$@!";
+"trapped_no_place" = "Fanget! Du kan ikke plassere feller på %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Jeg ber uttrykkelig om at leveringen av det digitale innholdet starter umiddelbart, og jeg erkjenner at jeg dermed mister min 14-dagers angrerett.";
 "waiver_title" = "Før du kjøper";

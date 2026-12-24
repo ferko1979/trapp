@@ -182,6 +182,7 @@
 "capture_label_damage" = "DANO";
 "capture_label_to_owner" = "PARA O DONO";
 "capture_placed_by" = "COLOCADA POR • %1$@";
+"capture_stop_banner" = "Foste apanhado – podes voltar a colocar armadilhas daqui a %1$@";
 "capture_subtitle_caught" = "CAÍSTE NUMA %1$@";
 "capture_subtitle_scored" = "%1$@ CAIU NA TUA ARMADILHA";
 "capture_tag_prank" = "😂 Zona de partidas";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Obrigado!";
 "don_title" = "Apoia a app";
 "don_try_again" = "Tentar novamente";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "O meu e-mail atual é %1$@. Por favor, altera-o para o novo: \n\n";
 "email_change_subject" = "Pedido de alteração de e-mail iniciado";
 "error_action_failed" = "Falhou: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Convida amigos";
 "ref_use_coupon" = "Usar cupão";
 "reg_ref_label" = "Código de um amigo (opcional)";
+"revenge_after_stop" = "O tempo para responderes começa quando a tua pausa acabar.";
 "revenge_double" = "Pontos a dobrar";
 "revenge_exclaim" = "Vingança!";
 "revenge_exclaim_gentle" = "Desforra!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Armadilha do riso — 5s atordoado";
 "trap_effect_penalty" = "⚡ Penalização: %1$d pts";
 "trap_effect_slowdown" = "🐌 Abrandamento: %1$d%%";
+"trap_effect_stop" = "⏱ Pausa: %1$@";
 "trap_effect_timeout" = "⏱ Pausa: %1$ds";
 "trap_kind_laughter" = "Riso";
 "trap_kind_penalty" = "Penalização";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Colocada por";
 "trap_unknown" = "Desconhecida";
 "trapped_count_format" = "Apanhados: %1$d";
+"trapped_frozen_for" = "Estás congelado durante %1$@!";
+"trapped_no_place" = "Foste apanhado! Não podes colocar armadilhas durante mais %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Solicito expressamente o início imediato da prestação do serviço de conteúdo digital e reconheço que, deste modo, perco o meu direito de livre resolução de 14 dias.";
 "waiver_title" = "Antes de comprares";

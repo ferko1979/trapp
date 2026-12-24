@@ -121,6 +121,8 @@ struct BagState: Equatable {
     var activity: TrapActivity? = nil
     /// PT6: nil while the server has decoys switched off.
     var decoy: DecoyBag? = nil
+    /// 12-23: no new trap until then; nil = no running stop, or the server does not enforce it.
+    var placementBlockedUntil: Date? = nil
 }
 
 /// The player walked into a trap (updatePlayerLocation.captured or a "trap_captured_you" push).
@@ -141,6 +143,10 @@ struct TrappedEvent: Identifiable, Equatable {
     /// PT5: until when the player may strike back (nil = no revenge).
     let revengeExpiresAt: Date?
     let revengeGentle: Bool
+    /// 12-23: end of the running stop, the revenge time is counted from there (nil = no stop).
+    let revengeStartsAt: Date?
+    /// 12-23: no new trap until then; nil = the server does not enforce the stop.
+    let placementBlockedUntil: Date?
 
     init(_ m: [String: Any]) {
         trapTypeId = m.string("trapTypeId"); iconKey = m.string("iconKey"); emoji = m.string("emoji")
@@ -152,6 +158,8 @@ struct TrappedEvent: Identifiable, Equatable {
         // Answer of updatePlayerLocation; PushService queues the push in the same shape.
         let revenge = m.map("revenge")
         revengeExpiresAt = revenge?.date("expiresAtMs"); revengeGentle = revenge?.bool("gentle") ?? false
+        revengeStartsAt = revenge?.date("startsAtMs")
+        placementBlockedUntil = m.date("placementBlockedUntilEpochMs")
     }
 }
 

@@ -182,6 +182,7 @@
 "capture_label_damage" = "SKAÐI";
 "capture_label_to_owner" = "TIL EIGANDA";
 "capture_placed_by" = "SETT AF • %1$@";
+"capture_stop_banner" = "Þú festist í gildru – þú getur lagt gildrur aftur eftir %1$@";
 "capture_subtitle_caught" = "ÞÚ GEKKST Í %1$@";
 "capture_subtitle_scored" = "%1$@ GEKK Í GILDRUNA ÞÍNA";
 "capture_tag_prank" = "😂 Prakkarasvæði";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Takk fyrir!";
 "don_title" = "Styrktu forritið";
 "don_try_again" = "Reyna aftur";
+"dur_d" = "%1$d d.";
+"dur_h" = "%1$d klst.";
+"dur_m" = "%1$d mín.";
+"dur_s" = "%1$d sek.";
 "email_change_message_format" = "Núverandi netfang mitt er %1$@. Vinsamlegast breyttu því í nýja netfangið: \n\n";
 "email_change_subject" = "Beiðni um breytingu á netfangi hafin";
 "error_action_failed" = "Mistókst: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Bjóddu vinum";
 "ref_use_coupon" = "Nota afsláttarmiða";
 "reg_ref_label" = "Kóði vinar (valfrjálst)";
+"revenge_after_stop" = "Tíminn til að svara fyrir þig hefst þegar biðinni lýkur.";
 "revenge_double" = "Tvöföld stig";
 "revenge_exclaim" = "Hefnd!";
 "revenge_exclaim_gentle" = "Endurkoma!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Hláturgildra — 5 sek. lömun";
 "trap_effect_penalty" = "⚡ Stigarefsing: %1$d stig";
 "trap_effect_slowdown" = "🐌 Hægagangur: %1$d%%";
+"trap_effect_stop" = "⏱ Bið: %1$@";
 "trap_effect_timeout" = "⏱ Bið: %1$ds";
 "trap_kind_laughter" = "Hlátur";
 "trap_kind_penalty" = "Refsing";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Sett af";
 "trap_unknown" = "Óþekkt";
 "trapped_count_format" = "Fangaðir: %1$d";
+"trapped_frozen_for" = "Þú ert frystur í %1$@!";
+"trapped_no_place" = "Þú festist í gildru! Þú getur ekki lagt gildrur næstu %1$@";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Ég óska sérstaklega eftir því að afhending þjónustu stafræna efnisins hefjist strax og staðfesti að ég glata þar með rétti mínum til að falla frá samningi innan 14 daga.";
 "waiver_title" = "Áður en þú kaupir";

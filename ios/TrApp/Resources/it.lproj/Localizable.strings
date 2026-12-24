@@ -182,6 +182,7 @@
 "capture_label_damage" = "DANNO";
 "capture_label_to_owner" = "AL PROPRIETARIO";
 "capture_placed_by" = "PIAZZATA DA • %1$@";
+"capture_stop_banner" = "Ti hanno catturato: potrai piazzare di nuovo trappole tra %1$@";
 "capture_subtitle_caught" = "SEI FINITO IN UNA %1$@";
 "capture_subtitle_scored" = "%1$@ È FINITO NELLA TUA TRAPPOLA";
 "capture_tag_prank" = "😂 Zona scherzo";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Grazie!";
 "don_title" = "Sostieni l'app";
 "don_try_again" = "Riprova";
+"dur_d" = "%1$d g";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "La mia e-mail attuale è %1$@. Per favore cambiala con quella nuova: \n\n";
 "email_change_subject" = "Richiesta di modifica dell'indirizzo e-mail";
 "error_action_failed" = "Errore: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Invita gli amici";
 "ref_use_coupon" = "Usa il coupon";
 "reg_ref_label" = "Codice di un amico (facoltativo)";
+"revenge_after_stop" = "Il tempo per rispondere al colpo parte quando finisce il tuo blocco.";
 "revenge_double" = "Punti doppi";
 "revenge_exclaim" = "Vendetta!";
 "revenge_exclaim_gentle" = "Rivincita!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Trappola risata — 5 s stordito";
 "trap_effect_penalty" = "⚡ Penalità: %1$d pt";
 "trap_effect_slowdown" = "🐌 Rallentamento: %1$d%%";
+"trap_effect_stop" = "⏱ Blocco: %1$@";
 "trap_effect_timeout" = "⏱ Blocco: %1$ds";
 "trap_kind_laughter" = "Risata";
 "trap_kind_penalty" = "Penalità";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Piazzata da";
 "trap_unknown" = "Sconosciuta";
 "trapped_count_format" = "Intrappolato: %1$d";
+"trapped_frozen_for" = "Sei bloccato per %1$@!";
+"trapped_no_place" = "Ti hanno catturato! Non puoi piazzare trappole ancora per %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Chiedo espressamente che l'esecuzione del servizio di contenuto digitale inizi immediatamente e prendo atto che, in tal modo, perdo il mio diritto di recesso di 14 giorni.";
 "waiver_title" = "Prima dell'acquisto";

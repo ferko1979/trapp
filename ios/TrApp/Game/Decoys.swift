@@ -47,6 +47,8 @@ enum Decoys {
 struct DecoySection: View {
     let decoy: DecoyBag
     let traps: [TrapInventoryItem]
+    /// 12-23: stopped after a capture.
+    let blocked: Bool
     let onPlace: (TrapInventoryItem) -> Void
 
     private var item: TrapInventoryItem { decoy.item }
@@ -74,7 +76,7 @@ struct DecoySection: View {
                 }
                 .opacity(item.bagCount > 0 ? 1 : 0.5)
             }
-            .disabled(item.bagCount <= 0 || decoy.disguises.isEmpty)
+            .disabled(blocked || item.bagCount <= 0 || decoy.disguises.isEmpty)
         }
         .listRowBackground(Radar.gold.opacity(0.1))
     }

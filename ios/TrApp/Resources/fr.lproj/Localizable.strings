@@ -182,6 +182,7 @@
 "capture_label_damage" = "DÉGÂTS";
 "capture_label_to_owner" = "AU PROPRIÉTAIRE";
 "capture_placed_by" = "POSÉ PAR • %1$@";
+"capture_stop_banner" = "Tu as été attrapé – tu pourras reposer des pièges dans %1$@";
 "capture_subtitle_caught" = "TU ES TOMBÉ DANS UN %1$@";
 "capture_subtitle_scored" = "%1$@ EST TOMBÉ DANS TON PIÈGE";
 "capture_tag_prank" = "😂 Zone de blague";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Merci !";
 "don_title" = "Soutenir l'app";
 "don_try_again" = "Réessayer";
+"dur_d" = "%1$d j";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Mon e-mail actuel est %1$@. Merci de le remplacer par le nouveau : \n\n";
 "email_change_subject" = "Demande de changement d'adresse e-mail";
 "error_action_failed" = "Échec : %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Invite tes amis";
 "ref_use_coupon" = "Utiliser le code promo";
 "reg_ref_label" = "Code d'un ami (facultatif)";
+"revenge_after_stop" = "Ton temps pour prendre ta revanche commence à la fin de ton blocage.";
 "revenge_double" = "Points doublés";
 "revenge_exclaim" = "Vengeance !";
 "revenge_exclaim_gentle" = "Revanche !";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Piège à rire — 5 s étourdi";
 "trap_effect_penalty" = "⚡ Pénalité : %1$d pts";
 "trap_effect_slowdown" = "🐌 Ralentissement : %1$d%%";
+"trap_effect_stop" = "⏱ Blocage : %1$@";
 "trap_effect_timeout" = "⏱ Blocage : %1$ds";
 "trap_kind_laughter" = "Rire";
 "trap_kind_penalty" = "Pénalité";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Posé par";
 "trap_unknown" = "Inconnu";
 "trapped_count_format" = "Piégé : %1$d";
+"trapped_frozen_for" = "Tu es figé pendant %1$@ !";
+"trapped_no_place" = "Attrapé ! Tu ne peux pas poser de piège pendant encore %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Je demande expressément que la fourniture du service de contenu numérique commence immédiatement et je reconnais perdre ainsi mon droit de rétractation de 14 jours.";
 "waiver_title" = "Avant ton achat";

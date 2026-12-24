@@ -182,6 +182,7 @@
 "capture_label_damage" = "SCHADEN";
 "capture_label_to_owner" = "AN BESITZER";
 "capture_placed_by" = "PLATZIERT VON • %1$@";
+"capture_stop_banner" = "Du wurdest erwischt – in %1$@ kannst du wieder Fallen aufstellen";
 "capture_subtitle_caught" = "DU BIST IN EINE %1$@ GETAPPT";
 "capture_subtitle_scored" = "%1$@ IST IN DEINE FALLE GETAPPT";
 "capture_tag_prank" = "😂 Streichzone";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Danke!";
 "don_title" = "Unterstütze die App";
 "don_try_again" = "Erneut versuchen";
+"dur_d" = "%1$d Tg.";
+"dur_h" = "%1$d Std.";
+"dur_m" = "%1$d Min.";
+"dur_s" = "%1$d Sek.";
 "email_change_message_format" = "Meine aktuelle E-Mail ist %1$@. Bitte ändern Sie diese in: \n\n";
 "email_change_subject" = "E-Mail-Adressänderung eingeleitet";
 "error_action_failed" = "Fehlgeschlagen: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Freunde einladen";
 "ref_use_coupon" = "Gutschein einlösen";
 "reg_ref_label" = "Code eines Freundes (optional)";
+"revenge_after_stop" = "Deine Zeit zum Zurückschlagen beginnt, wenn deine Auszeit endet.";
 "revenge_double" = "Doppelte Punkte";
 "revenge_exclaim" = "Rache!";
 "revenge_exclaim_gentle" = "Revanche!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Lachfalle — 5 s betäubt";
 "trap_effect_penalty" = "⚡ Punktabzug: %1$d Pkt.";
 "trap_effect_slowdown" = "🐌 Verlangsamung: %1$d%%";
+"trap_effect_stop" = "⏱ Auszeit: %1$@";
 "trap_effect_timeout" = "⏱ Auszeit: %1$d s";
 "trap_kind_laughter" = "Lachen";
 "trap_kind_penalty" = "Strafe";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Gestellt von";
 "trap_unknown" = "Unbekannt";
 "trapped_count_format" = "Gefangen: %1$d";
+"trapped_frozen_for" = "Du bist für %1$@ eingefroren!";
+"trapped_no_place" = "Erwischt! Du kannst noch %1$@ keine Fallen aufstellen.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Ich verlange ausdrücklich, dass mit der Bereitstellung der digitalen Inhalte sofort begonnen wird, und nehme zur Kenntnis, dass ich dadurch mein 14-tägiges Widerrufsrecht verliere.";
 "waiver_title" = "Vor dem Kauf";

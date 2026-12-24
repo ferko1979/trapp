@@ -182,6 +182,7 @@
 "capture_label_damage" = "POŠKOZENÍ";
 "capture_label_to_owner" = "VLASTNÍKOVI";
 "capture_placed_by" = "POLOŽIL • %1$@";
+"capture_stop_banner" = "Chytili tě – pasti můžeš znovu klást za %1$@";
 "capture_subtitle_caught" = "VLEZL JSI DO PASTI: %1$@";
 "capture_subtitle_scored" = "%1$@ VLEZL DO TVÉ PASTI";
 "capture_tag_prank" = "😂 Zóna žertíků";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Děkujeme!";
 "don_title" = "Podpoř aplikaci";
 "don_try_again" = "Zkusit znovu";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Můj současný e-mail je %1$@. Změňte ho prosím na nový: \n\n";
 "email_change_subject" = "Žádost o změnu e-mailové adresy";
 "error_action_failed" = "Nezdařilo se: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Pozvi kamarády";
 "ref_use_coupon" = "Použít kupón";
 "reg_ref_label" = "Kód kamaráda (nepovinné)";
+"revenge_after_stop" = "Čas na odvetu začne běžet, až ti skončí pauza.";
 "revenge_double" = "Dvojnásobné body";
 "revenge_exclaim" = "Pomsta!";
 "revenge_exclaim_gentle" = "Odveta!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Smíchová past — omráčení 5 s";
 "trap_effect_penalty" = "⚡ Trest: %1$d b.";
 "trap_effect_slowdown" = "🐌 Zpomalení: %1$d%%";
+"trap_effect_stop" = "⏱ Pauza: %1$@";
 "trap_effect_timeout" = "⏱ Pauza: %1$ds";
 "trap_kind_laughter" = "Smích";
 "trap_kind_penalty" = "Trest";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Nastražil";
 "trap_unknown" = "Neznámá";
 "trapped_count_format" = "Chycen: %1$d×";
+"trapped_frozen_for" = "Jsi zmrazen na %1$@!";
+"trapped_no_place" = "Chytili tě! Ještě %1$@ nemůžeš klást pasti.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Výslovně žádám o okamžité zahájení poskytování služby digitálního obsahu a beru na vědomí, že tím ztrácím právo odstoupit od smlouvy ve lhůtě 14 dnů.";
 "waiver_title" = "Před nákupem";

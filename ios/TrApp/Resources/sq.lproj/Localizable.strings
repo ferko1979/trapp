@@ -182,6 +182,7 @@
 "capture_label_damage" = "DËMI";
 "capture_label_to_owner" = "PËR PRONARIN";
 "capture_placed_by" = "VENDOSUR NGA • %1$@";
+"capture_stop_banner" = "Të kapën – mund të vendosësh sërish kurthe pas %1$@";
 "capture_subtitle_caught" = "RE NË NJË %1$@";
 "capture_subtitle_scored" = "%1$@ RA NË KURTHIN TËND";
 "capture_tag_prank" = "😂 Zona e shakasë";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Faleminderit!";
 "don_title" = "Mbështet aplikacionin";
 "don_try_again" = "Provo sërish";
+"dur_d" = "%1$d ditë";
+"dur_h" = "%1$d orë";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d sek";
 "email_change_message_format" = "Email-i im aktual është %1$@. Të lutem ndryshoje me të riun: \n\n";
 "email_change_subject" = "Kërkesa për ndryshimin e email-it u nis";
 "error_action_failed" = "Dështoi: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Fto miqtë";
 "ref_use_coupon" = "Përdor kuponin";
 "reg_ref_label" = "Kodi i një shoku (opsional)";
+"revenge_after_stop" = "Koha për kundërpërgjigje fillon kur të mbarojë pauza jote.";
 "revenge_double" = "Pikë të dyfishta";
 "revenge_exclaim" = "Hakmarrje!";
 "revenge_exclaim_gentle" = "Revansh!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Kurth i të qeshurit — 5s shtangie";
 "trap_effect_penalty" = "⚡ Ndëshkim pikësh: %1$d pikë";
 "trap_effect_slowdown" = "🐌 Ngadalësim: %1$d%%";
+"trap_effect_stop" = "⏱ Pauzë: %1$@";
 "trap_effect_timeout" = "⏱ Pauzë: %1$ds";
 "trap_kind_laughter" = "E qeshur";
 "trap_kind_penalty" = "Ndëshkim";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Vendosur nga";
 "trap_unknown" = "I panjohur";
 "trapped_count_format" = "Kapur: %1$d";
+"trapped_frozen_for" = "Je i ngrirë për %1$@!";
+"trapped_no_place" = "Të kapën! Nuk mund të vendosësh kurthe edhe për %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Kërkoj shprehimisht fillimin e menjëhershëm të ofrimit të përmbajtjes dixhitale dhe pranoj se në këtë mënyrë humbas të drejtën e tërheqjes brenda 14 ditëve.";
 "waiver_title" = "Para blerjes";

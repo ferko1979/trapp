@@ -182,6 +182,7 @@
 "capture_label_damage" = "DAMÁISTE";
 "capture_label_to_owner" = "DON ÚINÉIR";
 "capture_placed_by" = "CURTHA AG • %1$@";
+"capture_stop_banner" = "Gafadh thú – beidh tú in ann gaistí a leagan arís i gceann %1$@";
 "capture_subtitle_caught" = "GAFA AG: %1$@";
 "capture_subtitle_scored" = "CHUAIGH %1$@ I DO GHAISTE";
 "capture_tag_prank" = "😂 Crios cleasa";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Go raibh maith agat!";
 "don_title" = "Tacaigh leis an aip";
 "don_try_again" = "Bain triail eile as";
+"dur_d" = "%1$d lá";
+"dur_h" = "%1$d u";
+"dur_m" = "%1$d nóim";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Is é %1$@ mo ríomhphost reatha. Athraigh é go dtí an ceann nua: \n\n";
 "email_change_subject" = "Iarratas ar athrú seoladh ríomhphoist tosaithe";
 "error_action_failed" = "Theip air: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Tabhair cuireadh do chairde";
 "ref_use_coupon" = "Úsáid an cúpón";
 "reg_ref_label" = "Cód carad (roghnach)";
+"revenge_after_stop" = "Tosóidh do chuid ama chun bualadh ar ais nuair a chríochnóidh do shos.";
 "revenge_double" = "Pointí dúbailte";
 "revenge_exclaim" = "Díoltas!";
 "revenge_exclaim_gentle" = "Athdheis!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Gaiste gáire — 5s stunáil";
 "trap_effect_penalty" = "⚡ Pionós scóir: %1$d pte";
 "trap_effect_slowdown" = "🐌 Moilliú: %1$d%%";
+"trap_effect_stop" = "⏱ Am istigh: %1$@";
 "trap_effect_timeout" = "⏱ Am istigh: %1$ds";
 "trap_kind_laughter" = "Gáire";
 "trap_kind_penalty" = "Pionós";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Curtha ag";
 "trap_unknown" = "Anaithnid";
 "trapped_count_format" = "Gafa: %1$d";
+"trapped_frozen_for" = "Tá tú reoite ar feadh %1$@!";
+"trapped_no_place" = "Gafadh thú! Ní féidir leat gaistí a leagan go ceann %1$@ eile.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Iarraim go sainráite go dtosófar an tseirbhís ábhair dhigitigh láithreach, agus admhaím go gcaillim dá bharr sin mo cheart chun tarraingt siar laistigh de 14 lá.";
 "waiver_title" = "Sula gceannaíonn tú";

@@ -182,6 +182,7 @@
 "capture_label_damage" = "ŠKODA";
 "capture_label_to_owner" = "LASTNIKU";
 "capture_placed_by" = "POSTAVIL • %1$@";
+"capture_stop_banner" = "Ujeli so te – pasti lahko znova postavljaš čez %1$@";
 "capture_subtitle_caught" = "STOPIL SI V PAST: %1$@";
 "capture_subtitle_scored" = "%1$@ JE STOPIL V TVOJO PAST";
 "capture_tag_prank" = "😂 Območje potegavščin";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Hvala!";
 "don_title" = "Podpri aplikacijo";
 "don_try_again" = "Poskusi znova";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d h";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Moj trenutni e-poštni naslov je %1$@. Prosim, spremenite ga v novega: \n\n";
 "email_change_subject" = "Zahteva za spremembo e-poštnega naslova";
 "error_action_failed" = "Ni uspelo: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Povabi prijatelje";
 "ref_use_coupon" = "Uporabi kupon";
 "reg_ref_label" = "Koda prijatelja (neobvezno)";
+"revenge_after_stop" = "Čas za povratni udarec začne teči, ko se konča tvoja zamrznitev.";
 "revenge_double" = "Dvojne točke";
 "revenge_exclaim" = "Maščevanje!";
 "revenge_exclaim_gentle" = "Revanša!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Past smeha — 5 s omame";
 "trap_effect_penalty" = "⚡ Kazen točk: %1$d tč.";
 "trap_effect_slowdown" = "🐌 Upočasnitev: %1$d%%";
+"trap_effect_stop" = "⏱ Zamrznitev: %1$@";
 "trap_effect_timeout" = "⏱ Zamrznitev: %1$ds";
 "trap_kind_laughter" = "Smeh";
 "trap_kind_penalty" = "Kazen";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Postavil";
 "trap_unknown" = "Neznano";
 "trapped_count_format" = "Ujet: %1$d×";
+"trapped_frozen_for" = "Zamrznjen si za %1$@!";
+"trapped_no_place" = "Ujeli so te! Še %1$@ ne moreš postavljati pasti.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Izrecno zahtevam takojšen začetek zagotavljanja digitalne vsebine in se zavedam, da s tem izgubim pravico do odstopa od pogodbe v 14 dneh.";
 "waiver_title" = "Pred nakupom";

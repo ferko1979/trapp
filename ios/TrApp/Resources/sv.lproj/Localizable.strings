@@ -182,6 +182,7 @@
 "capture_label_damage" = "SKADA";
 "capture_label_to_owner" = "TILL ÄGAREN";
 "capture_placed_by" = "PLACERAD AV • %1$@";
+"capture_stop_banner" = "Du blev fångad – du kan placera fällor igen om %1$@";
 "capture_subtitle_caught" = "DU GICK IN I EN %1$@";
 "capture_subtitle_scored" = "%1$@ GICK IN I DIN FÄLLA";
 "capture_tag_prank" = "😂 Sprattzon";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Tack!";
 "don_title" = "Stöd appen";
 "don_try_again" = "Försök igen";
+"dur_d" = "%1$d d";
+"dur_h" = "%1$d tim";
+"dur_m" = "%1$d min";
+"dur_s" = "%1$d s";
 "email_change_message_format" = "Min nuvarande e-post är %1$@. Ändra den till den nya: \n\n";
 "email_change_subject" = "Begäran om byte av e-postadress har skickats";
 "error_action_failed" = "Misslyckades: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Bjud in vänner";
 "ref_use_coupon" = "Använd kupong";
 "reg_ref_label" = "Väns kod (valfritt)";
+"revenge_after_stop" = "Din tid att slå tillbaka börjar när din timeout är slut.";
 "revenge_double" = "Dubbla poäng";
 "revenge_exclaim" = "Hämnd!";
 "revenge_exclaim_gentle" = "Revansch!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Skrattfälla – 5 s bedövning";
 "trap_effect_penalty" = "⚡ Poängavdrag: %1$d p";
 "trap_effect_slowdown" = "🐌 Inbromsning: %1$d%%";
+"trap_effect_stop" = "⏱ Timeout: %1$@";
 "trap_effect_timeout" = "⏱ Timeout: %1$d s";
 "trap_kind_laughter" = "Skratt";
 "trap_kind_penalty" = "Straff";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Gillrad av";
 "trap_unknown" = "Okänd";
 "trapped_count_format" = "Fångad: %1$d";
+"trapped_frozen_for" = "Du är frusen i %1$@!";
+"trapped_no_place" = "Fångad! Du kan inte placera fällor på %1$@.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Jag begär uttryckligen att leveransen av det digitala innehållet påbörjas omedelbart och är medveten om att jag därmed förlorar min ångerrätt på 14 dagar.";
 "waiver_title" = "Innan du köper";

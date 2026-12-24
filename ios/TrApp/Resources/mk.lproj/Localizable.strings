@@ -182,6 +182,7 @@
 "capture_label_damage" = "ШТЕТА";
 "capture_label_to_owner" = "НА СОПСТВЕНИКОТ";
 "capture_placed_by" = "ПОСТАВИЛ • %1$@";
+"capture_stop_banner" = "Те фатија – можеш повторно да поставуваш стапици за %1$@";
 "capture_subtitle_caught" = "ВЛЕГОВ ВО: %1$@";
 "capture_subtitle_scored" = "%1$@ ВЛЕЗЕ ВО ТВОЈАТА СТАПИЦА";
 "capture_tag_prank" = "😂 Зона за шеги";
@@ -272,6 +273,10 @@
 "don_thank_you" = "Благодарам!";
 "don_title" = "Поддржи ја апликацијата";
 "don_try_again" = "Обиди се пак";
+"dur_d" = "%1$d д";
+"dur_h" = "%1$d ч";
+"dur_m" = "%1$d мин";
+"dur_s" = "%1$d с";
 "email_change_message_format" = "Мојата моментална е-пошта е %1$@. Ве молам сменете ја во новата: \n\n";
 "email_change_subject" = "Започнато барање за промена на е-пошта";
 "error_action_failed" = "Неуспешно: %1$@";
@@ -1032,6 +1037,7 @@
 "ref_title" = "Покани пријатели";
 "ref_use_coupon" = "Искористи купон";
 "reg_ref_label" = "Код од пријател (незадолжително)";
+"revenge_after_stop" = "Времето за возвраќање на ударот почнува кога ќе ти заврши паузата.";
 "revenge_double" = "Двојни поени";
 "revenge_exclaim" = "Одмазда!";
 "revenge_exclaim_gentle" = "Реванш!";
@@ -1296,6 +1302,7 @@
 "trap_effect_laughter" = "😂 Стапица за смеење — 5s зашеметување";
 "trap_effect_penalty" = "⚡ Казна во поени: %1$d п.";
 "trap_effect_slowdown" = "🐌 Забавување: %1$d%%";
+"trap_effect_stop" = "⏱ Пауза: %1$@";
 "trap_effect_timeout" = "⏱ Пауза: %1$ds";
 "trap_kind_laughter" = "Смеење";
 "trap_kind_penalty" = "Казна";
@@ -1312,6 +1319,8 @@
 "trap_set_by" = "Поставил";
 "trap_unknown" = "Непознато";
 "trapped_count_format" = "Фатен: %1$d";
+"trapped_frozen_for" = "Замрзнат си %1$@!";
+"trapped_no_place" = "Те фатија! Уште %1$@ не можеш да поставуваш стапици.";
 "username_display_format" = "| %@";
 "waiver_checkbox" = "Изречно барам веднаш да започне давањето на услугата за дигитална содржина и потврдувам дека со тоа го губам правото на откажување од договорот во рок од 14 дена.";
 "waiver_title" = "Пред купувањето";
